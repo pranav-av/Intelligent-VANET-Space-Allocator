@@ -1,0 +1,35 @@
+{
+  "users": [
+    {
+      "email": "admin@nexus.io",
+      "password": "admin",
+      "name": "Commander Admin",
+      "role": "ADMIN",
+      "rfid": "RFID-NEXUS-ADMIN",
+      "balance": 500.00
+    },
+    {
+      "email": "user@nexus.io",
+      "password": "user",
+      "name": "Dave Bowman",
+      "role": "USER",
+      "rfid": "RFID-NEXUS-8819",
+      "balance": 50.00
+    }
+  ],
+  "slots": [
+    { "id": "A-1", "zone": "A", "type": "Standard", "status": "occupied", "vehicle": "MH-04-A-1102", "sensorId": "S-A01", "rsuId": "RSU_NORTH" },
+    { "id": "A-2", "zone": "A", "type": "Standard", "status": "available", "vehicle": null, "sensorId": "S-A02", "rsuId": "RSU_NORTH" },
+    { "id": "A-3", "zone": "A", "type": "EV", "status": "available", "vehicle": null, "sensorId": "S-A03", "rsuId": "RSU_NORTH" },
+    { "id": "A-4", "zone": "A", "type": "Disabled", "status": "occupied", "vehicle": "GJ-01-D-9981", "sensorId": "S-A04", "rsuId": "RSU_NORTH" },
+    { "id": "B-1", "zone": "B", "type": "EV", "status": "available", "vehicle": null, "sensorId": "S-B01", "rsuId": "RSU_SOUTH" },
+    { "id": "B-2", "zone": "B", "type": "EV", "status": "occupied", "vehicle": "DL-02-E-8827", "sensorId": "S-B02", "rsuId": "RSU_SOUTH" },
+    { "id": "B-3", "zone": "B", "type": "EV", "status": "reserved", "vehicle": "MH-12-R-3000", "sensorId": "S-B03", "rsuId": "RSU_SOUTH" },
+    { "id": "B-4", "zone": "B", "type": "Standard", "status": "available", "vehicle": null, "sensorId": "S-B04", "rsuId": "RSU_SOUTH" },
+    { "id": "C-1", "zone": "C", "type": "Standard", "status": "available", "vehicle": null, "sensorId": "S-C01", "rsuId": "RSU_SOUTH" },
+    { "id": "C-2", "zone": "C", "type": "Standard", "status": "occupied", "vehicle": "KA-03-P-2022", "sensorId": "S-C02", "rsuId": "RSU_SOUTH" },
+    { "id": "C-3", "zone": "C", "type": "Standard", "status": "available", "vehicle": null, "sensorId": "S-C03", "rsuId": "RSU_SOUTH" },
+    { "id": "C-4", "zone": "C", "type": "Standard", "status": "available", "vehicle": null, "sensorId": "S-C04", "rsuId": "RSU_SOUTH" }
+  ],
+  "reservations": []
+}

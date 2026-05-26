@@ -1,0 +1,2711 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEXUS-PARK // Intelligent VANET Space Allocator</title>
+  <!-- Google Fonts: Space Grotesk for Cyber/Futuristic styling & Inter for readable body text -->
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Tailwind Configuration -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            cyber: {
+              dark: '#05070f',
+              card: 'rgba(11, 16, 32, 0.65)',
+              border: 'rgba(6, 182, 212, 0.2)',
+              cyan: '#06b6d4',
+              purple: '#a855f7',
+              blue: '#3b82f6',
+              green: '#10b981',
+              red: '#ef4444',
+              yellow: '#f59e0b',
+              glow: 'rgba(6, 182, 212, 0.45)',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+            mono: ['Space Mono', 'Courier New', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Custom CSS for Anti-gravity Glow, Glassmorphism, Floating Particles and Cyber Grid -->
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    body {
+      background-color: #05070f;
+      color: #e2e8f0;
+      overflow-x: hidden;
+      font-family: 'Inter', sans-serif;
+    }
+    
+    /* Cyber Grid Background overlay */
+    .cyber-grid {
+      background-image: linear-gradient(rgba(6, 182, 212, 0.03) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(6, 182, 212, 0.03) 1px, transparent 1px);
+      background-size: 50px 50px;
+      background-position: center center;
+    }
+
+    /* Glassmorphism Panel style */
+    .glass-panel {
+      background: rgba(11, 16, 32, 0.65);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(6, 182, 212, 0.15);
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.6);
+    }
+    
+    .glass-panel-purple {
+      background: rgba(18, 12, 34, 0.65);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(168, 85, 247, 0.15);
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.6);
+    }
+
+    /* Glowing Hover Effects */
+    .glow-card {
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .glow-card:hover {
+      border-color: rgba(6, 182, 212, 0.45);
+      box-shadow: 0 0 25px rgba(6, 182, 212, 0.25), 
+                  inset 0 0 10px rgba(6, 182, 212, 0.05);
+      transform: translateY(-4px);
+    }
+
+    .glow-card-purple {
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .glow-card-purple:hover {
+      border-color: rgba(168, 85, 247, 0.45);
+      box-shadow: 0 0 25px rgba(168, 85, 247, 0.25), 
+                  inset 0 0 10px rgba(168, 85, 247, 0.05);
+      transform: translateY(-4px);
+    }
+
+    /* Anti-gravity Floating animation */
+    @keyframes float {
+      0% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-8px) rotate(0.5deg); }
+      100% { transform: translateY(0px) rotate(0deg); }
+    }
+    .animate-float {
+      animation: float 6s ease-in-out infinite;
+    }
+
+    /* Scanline overlay for cyber terminal feel */
+    .scanlines {
+      position: relative;
+      overflow: hidden;
+    }
+    .scanlines::before {
+      content: " ";
+      display: block;
+      position: absolute;
+      top: 0; left: 0; bottom: 0; right: 0;
+      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+      z-index: 2;
+      background-size: 100% 3px, 6px 100%;
+      pointer-events: none;
+    }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(5, 7, 15, 0.95);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(6, 182, 212, 0.3);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(6, 182, 212, 0.6);
+    }
+
+    /* Neon glows */
+    .glow-cyan {
+      text-shadow: 0 0 10px rgba(6, 182, 212, 0.7);
+    }
+    .glow-purple {
+      text-shadow: 0 0 10px rgba(168, 85, 247, 0.7);
+    }
+    .shadow-cyan-glow {
+      box-shadow: 0 0 15px rgba(6, 182, 212, 0.3);
+    }
+    .shadow-purple-glow {
+      box-shadow: 0 0 15px rgba(168, 85, 247, 0.3);
+    }
+
+    /* Hide element utility */
+    .hidden {
+      display: none !important;
+    }
+
+    /* Pulse Radar Wave */
+    @keyframes radar-pulse {
+      0% { transform: scale(0.8); opacity: 0.8; }
+      100% { transform: scale(2.4); opacity: 0; }
+    }
+    .radar-wave {
+      animation: radar-pulse 2s cubic-bezier(0.1, 0.8, 0.3, 1) infinite;
+    }
+  </style>
+</head>
+<body class="cyber-grid min-h-screen flex flex-col justify-between selection:bg-cyan-500/30 selection:text-cyan-200">
+  
+  <!-- Canvas Background for Floating Anti-gravity Particles -->
+  <canvas id="bgParticles" class="fixed top-0 left-0 w-full h-full -z-10 pointer-events-none opacity-45"></canvas>
+
+  <!-- Glowing background spots -->
+  <div class="fixed top-[-10%] left-[-10%] w-[50vw] h-[50vw] bg-cyan-900/10 rounded-full blur-[120px] pointer-events-none -z-20"></div>
+  <div class="fixed bottom-[-10%] right-[-10%] w-[50vw] h-[50vw] bg-purple-900/10 rounded-full blur-[120px] pointer-events-none -z-20"></div>
+
+  <!-- NAVIGATION HEADER -->
+  <header class="glass-panel sticky top-0 z-40 border-x-0 border-t-0 px-4 md:px-8 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <!-- Cyber Logo -->
+      <div class="relative w-9 h-9 flex items-center justify-center rounded-lg bg-gradient-to-tr from-cyan-500 to-purple-600 shadow-cyan-glow">
+        <i data-lucide="radio" class="w-5 h-5 text-white animate-pulse"></i>
+        <!-- Orbiting ring visual -->
+        <div class="absolute inset-[-4px] border border-cyan-400/30 rounded-lg animate-spin" style="animation-duration: 10s;"></div>
+      </div>
+      <div>
+        <h1 class="font-display font-bold tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-blue-400 to-purple-500 text-lg md:text-xl">
+          NEXUS-PARK
+        </h1>
+        <span class="text-[9px] uppercase tracking-[0.25em] text-cyan-400 font-mono">VANET Smart Node // v2.4</span>
+      </div>
+    </div>
+
+    <!-- Right Header Elements -->
+    <div class="flex items-center gap-4">
+      <!-- Simulated Weather Widget -->
+      <div id="weatherWidget" class="hidden md:flex items-center gap-2 px-3 py-1 rounded-md bg-cyan-950/20 border border-cyan-500/10 text-xs font-mono text-cyan-300">
+        <i data-lucide="cloud-lightning" class="w-4 h-4 text-cyan-400"></i>
+        <span>NEO-VERIDIAN: 24°C // SECURE</span>
+      </div>
+
+      <!-- Real-time Status Beacon -->
+      <div class="flex items-center gap-2 px-3 py-1 rounded-md bg-emerald-950/30 border border-emerald-500/20 text-xs font-mono text-emerald-400">
+        <span class="relative flex h-2 w-2">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+        </span>
+        <span class="hidden sm:inline" id="connectionStatus">GRID ONLINE</span>
+      </div>
+
+      <!-- Notifications Bell -->
+      <div class="relative cursor-pointer" onclick="toggleNotifications()">
+        <button class="p-2 rounded-lg bg-cyan-950/20 border border-cyan-500/10 text-cyan-400 hover:bg-cyan-500/10 transition-colors">
+          <i data-lucide="bell" class="w-4 h-4"></i>
+        </button>
+        <span id="notifBadge" class="absolute -top-1 -right-1 w-4 h-4 bg-purple-600 text-[9px] text-white flex items-center justify-center rounded-full font-bold animate-bounce">2</span>
+        <!-- Notification Dropdown -->
+        <div id="notifDropdown" class="hidden absolute right-0 mt-2 w-80 glass-panel z-50 rounded-xl p-4 animate-fade-in font-sans">
+          <div class="flex justify-between items-center border-b border-cyan-500/15 pb-2 mb-2">
+            <h4 class="text-sm font-display font-semibold text-cyan-300 flex items-center gap-2">
+              <i data-lucide="bell-ring" class="w-4 h-4 text-cyan-400"></i> SYSTEM LOG ALERTS
+            </h4>
+            <button onclick="clearNotifications(event)" class="text-[10px] text-cyan-500 hover:text-cyan-300">Clear all</button>
+          </div>
+          <div id="notifList" class="space-y-2 max-h-60 overflow-y-auto text-xs font-mono">
+            <!-- Dynamically populated notifications -->
+            <div class="p-2 rounded bg-cyan-950/25 border-l-2 border-cyan-500">
+              <span class="text-cyan-400">[15:20:10]</span> OBU-Vehicle 04 connected. Requesting nearest slot.
+            </div>
+            <div class="p-2 rounded bg-purple-950/25 border-l-2 border-purple-500">
+              <span class="text-purple-400">[15:18:42]</span> Reserved status timed out for space B-3. Slot updated to available.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Voice Assistant Trigger Button -->
+      <button onclick="triggerVoiceAssistant()" class="p-2 rounded-lg bg-cyan-950/20 border border-cyan-500/10 text-cyan-400 hover:bg-cyan-500/10 transition-colors" title="Trigger Voice Assistant Update">
+        <i data-lucide="volume-2" class="w-4 h-4"></i>
+      </button>
+
+      <!-- Logout / Auth button -->
+      <div id="userProfileHeader" class="hidden items-center gap-3">
+        <div class="hidden sm:block text-right">
+          <p id="headerUsername" class="text-xs font-semibold text-cyan-100 font-display">CyberAgent</p>
+          <span id="headerUserRole" class="text-[9px] uppercase tracking-wider text-purple-400 font-mono">USER</span>
+        </div>
+        <img id="headerUserAvatar" class="w-8 h-8 rounded-full border border-cyan-500/30" src="https://api.dicebear.com/7.x/bottts/svg?seed=NexusUser" alt="Avatar">
+        <button onclick="logout()" class="p-2 rounded-lg bg-red-950/20 border border-red-500/20 text-red-400 hover:bg-red-500/15 transition-colors" title="Disconnect Session">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <button id="headerLoginBtn" onclick="navigateTo('login')" class="px-4 py-1.5 rounded-lg bg-cyan-600/20 border border-cyan-500/40 text-cyan-300 font-display font-medium text-xs hover:bg-cyan-500/25 transition-all">
+        INITIALIZE PORTAL
+      </button>
+    </div>
+  </header>
+
+  <!-- BODY CONTENT WRAPPER -->
+  <div class="flex-grow flex flex-col md:flex-row">
+    
+    <!-- SIDE NAVIGATION BAR -->
+    <aside id="sidebar" class="hidden glass-panel border-y-0 border-l-0 w-full md:w-64 p-4 md:flex flex-col justify-between gap-6 shrink-0 z-30">
+      <div class="space-y-6">
+        <div class="px-2 py-1 rounded bg-cyan-950/10 border border-cyan-500/5 font-mono text-[10px] text-cyan-500/70 flex justify-between items-center">
+          <span>OBU CONNECT FREQ</span>
+          <span class="text-cyan-400">5.9 GHz DSRC</span>
+        </div>
+
+        <nav class="space-y-1.5">
+          <a href="#" onclick="navigateTo('landing'); return false;" class="nav-item flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-display font-medium text-cyan-200/60 hover:text-cyan-300 hover:bg-cyan-500/5 transition-all" data-route="landing">
+            <i data-lucide="rocket" class="w-4 h-4"></i> Landing
+          </a>
+          <a href="#" onclick="navigateTo('dashboard'); return false;" class="nav-item flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-display font-medium text-cyan-200/60 hover:text-cyan-300 hover:bg-cyan-500/5 transition-all" data-route="dashboard">
+            <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Core Dashboard
+          </a>
+          <a href="#" onclick="navigateTo('slots'); return false;" class="nav-item flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-display font-medium text-cyan-200/60 hover:text-cyan-300 hover:bg-cyan-500/5 transition-all" data-route="slots">
+            <i data-lucide="grid-3x3" class="w-4 h-4"></i> Smart Slots Map
+          </a>
+          <a href="#" onclick="navigateTo('reservation'); return false;" class="nav-item flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-display font-medium text-cyan-200/60 hover:text-cyan-300 hover:bg-cyan-500/5 transition-all" data-route="reservation">
+            <i data-lucide="ticket-percent" class="w-4 h-4"></i> Space Reservation
+          </a>
+          <a href="#" onclick="navigateTo('simulation'); return false;" class="nav-item flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-display font-medium text-cyan-200/60 hover:text-cyan-300 hover:bg-cyan-500/5 transition-all" data-route="simulation">
+            <i data-lucide="activity" class="w-4 h-4"></i> VANET Simulator
+          </a>
+          <a href="#" onclick="navigateTo('admin'); return false;" id="navAdmin" class="nav-item hidden flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-display font-medium text-purple-200/60 hover:text-purple-300 hover:bg-purple-500/5 transition-all" data-route="admin">
+            <i data-lucide="shield-check" class="w-4 h-4"></i> Admin Panel
+          </a>
+          <a href="#" onclick="navigateTo('profile'); return false;" id="navProfile" class="nav-item hidden flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-display font-medium text-cyan-200/60 hover:text-cyan-300 hover:bg-cyan-500/5 transition-all" data-route="profile">
+            <i data-lucide="user" class="w-4 h-4"></i> Node Profile
+          </a>
+          <a href="#" onclick="navigateTo('about'); return false;" class="nav-item flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-display font-medium text-cyan-200/60 hover:text-cyan-300 hover:bg-cyan-500/5 transition-all" data-route="about">
+            <i data-lucide="info" class="w-4 h-4"></i> About VANET
+          </a>
+          <a href="#" onclick="navigateTo('contact'); return false;" class="nav-item flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-display font-medium text-cyan-200/60 hover:text-cyan-300 hover:bg-cyan-500/5 transition-all" data-route="contact">
+            <i data-lucide="phone-call" class="w-4 h-4"></i> Node Contacts
+          </a>
+        </nav>
+      </div>
+
+      <!-- Quick Server Details Node -->
+      <div class="p-3 rounded-xl bg-purple-950/20 border border-purple-500/10 space-y-1.5 font-mono text-[10px]">
+        <div class="text-purple-400 font-bold uppercase tracking-wider">RSU METRICS</div>
+        <div class="flex justify-between text-slate-400"><span>Packet Sync:</span><span class="text-purple-300">99.8%</span></div>
+        <div class="flex justify-between text-slate-400"><span>RSU Node:</span><span class="text-purple-300">RSU_CYBER_01</span></div>
+        <div class="flex justify-between text-slate-400"><span>Db Status:</span><span class="text-purple-300" id="dbIndicator">SANDBOX (LOCAL)</span></div>
+      </div>
+    </aside>
+
+    <!-- MAIN VIEW CONTAINER -->
+    <main class="flex-grow p-4 md:p-8 overflow-y-auto max-w-7xl mx-auto w-full">
+      
+      <!-- ================= PAGE 1: LANDING PAGE ================= -->
+      <section id="view-landing" class="view-pane space-y-12 animate-fade-in py-6">
+        <!-- Hero Section -->
+        <div class="text-center max-w-3xl mx-auto space-y-6 pt-6">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-950/30 border border-cyan-500/30 text-xs font-mono text-cyan-300 animate-bounce">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-cyan-400"></i> Next-Gen Intelligent Transportation Systems (ITS)
+          </div>
+          <h2 class="font-display font-extrabold tracking-tight text-4xl sm:text-6xl text-slate-100 uppercase">
+            Autonomous Space Allocator <br>
+            <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-500 glow-cyan">
+              Using VANET Networks
+            </span>
+          </h2>
+          <p class="text-slate-400 text-sm sm:text-base leading-relaxed font-sans max-w-2xl mx-auto">
+            Welcome to the Nexus-Park platform, a futuristic anti-gravity ecosystem facilitating dynamic Vehicle-to-Infrastructure (V2I) coordination. We route oncoming connected vehicles (OBU) to optimal smart city parking units (RSU) before congestion occurs.
+          </p>
+
+          <!-- CTAs -->
+          <div class="flex flex-col sm:flex-row justify-center gap-4 pt-4">
+            <button onclick="navigateTo('dashboard')" class="px-8 py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-display font-semibold text-sm hover:shadow-cyan-glow transition-all hover:scale-105 flex items-center justify-center gap-2">
+              <i data-lucide="terminal" class="w-4 h-4"></i> Enter Control Center
+            </button>
+            <button onclick="navigateTo('about')" class="px-8 py-3.5 rounded-xl bg-cyan-950/20 border border-cyan-500/25 text-cyan-300 font-display font-medium text-sm hover:bg-cyan-500/10 hover:border-cyan-400/40 transition-all flex items-center justify-center gap-2">
+              <i data-lucide="book-open" class="w-4 h-4"></i> Learn VANET Protocol
+            </button>
+          </div>
+        </div>
+
+        <!-- 3D-Like Floating Hero Graphic -->
+        <div class="relative glass-panel rounded-2xl p-6 max-w-4xl mx-auto border-cyan-500/20 overflow-hidden animate-float my-8">
+          <div class="absolute inset-0 bg-gradient-to-tr from-cyan-500/5 to-purple-600/5"></div>
+          <!-- Scanning Bar Animation -->
+          <div class="absolute left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-cyan-500 to-transparent animate-pulse" style="animation-duration: 2s; top: 30%"></div>
+          
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center font-mono relative z-10">
+            <div class="p-4 rounded-xl bg-slate-950/50 border border-slate-800/40">
+              <div class="text-cyan-400 font-display font-bold text-3xl sm:text-4xl mb-1 glow-cyan">98.2%</div>
+              <div class="text-[10px] text-slate-400 uppercase tracking-widest">Routing Optimization</div>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-950/50 border border-slate-800/40">
+              <div class="text-purple-400 font-display font-bold text-3xl sm:text-4xl mb-1 glow-purple">12ms</div>
+              <div class="text-[10px] text-slate-400 uppercase tracking-widest">OBU -> RSU Trans Latency</div>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-950/50 border border-slate-800/40">
+              <div class="text-emerald-400 font-display font-bold text-3xl sm:text-4xl mb-1 shadow-cyan-glow">100%</div>
+              <div class="text-[10px] text-slate-400 uppercase tracking-widest">Zero-Emission Auto Guidance</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Features Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 pt-4">
+          <!-- Card 1 -->
+          <div class="glass-panel p-6 rounded-2xl glow-card space-y-4">
+            <div class="w-10 h-10 rounded-lg bg-cyan-950/30 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
+              <i data-lucide="cpu" class="w-5 h-5"></i>
+            </div>
+            <h3 class="font-display font-bold text-lg text-slate-100">Smart Vehicle OBUs</h3>
+            <p class="text-slate-400 text-xs leading-relaxed">
+              On-Board Units automatically broadcast reservation requests, vehicle dimensions, and power statuses via DSRC wireless links directly to nearby smart parking facilities.
+            </p>
+          </div>
+          <!-- Card 2 -->
+          <div class="glass-panel p-6 rounded-2xl glow-card-purple space-y-4">
+            <div class="w-10 h-10 rounded-lg bg-purple-950/30 border border-purple-500/30 flex items-center justify-center text-purple-400">
+              <i data-lucide="wifi" class="w-5 h-5"></i>
+            </div>
+            <h3 class="font-display font-bold text-lg text-slate-100">Roadside Units (RSU)</h3>
+            <p class="text-slate-400 text-xs leading-relaxed">
+              High-throughput edge computing systems monitor occupancy status grids, manage localized dynamic pricing algorithms, and feed packet notifications to space-seeking vehicle agents.
+            </p>
+          </div>
+          <!-- Card 3 -->
+          <div class="glass-panel p-6 rounded-2xl glow-card space-y-4">
+            <div class="w-10 h-10 rounded-lg bg-cyan-950/30 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
+              <i data-lucide="shield-alert" class="w-5 h-5"></i>
+            </div>
+            <h3 class="font-display font-bold text-lg text-slate-100">Emergency Node Preemption</h3>
+            <p class="text-slate-400 text-xs leading-relaxed">
+              First-responder priority routing. Ambulances, police, and security squads override system reservation queues automatically. Vehicles perform V2V coordination to open lanes instantly.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= PAGE 2: AUTHENTICATION (LOGIN) ================= -->
+      <section id="view-login" class="view-pane hidden max-w-md mx-auto py-12 animate-fade-in">
+        <div class="glass-panel rounded-2xl p-8 border-cyan-500/30 space-y-6">
+          <div class="text-center space-y-2">
+            <div class="inline-flex w-12 h-12 rounded-xl bg-cyan-950/35 border border-cyan-500/30 items-center justify-center text-cyan-400 mb-2">
+              <i data-lucide="lock" class="w-6 h-6"></i>
+            </div>
+            <h2 class="font-display font-bold text-2xl uppercase tracking-wider text-slate-100">Portal Decryption</h2>
+            <p class="text-xs text-slate-400 font-mono">ENTER YOUR CRYPTOGRAPHIC IDENTIFICATION</p>
+          </div>
+
+          <!-- Quick Test Credentials Panel -->
+          <div class="p-3 rounded-lg bg-cyan-950/20 border border-cyan-500/10 text-center space-y-2">
+            <span class="text-[10px] font-mono text-cyan-400 uppercase tracking-widest font-bold">1-Click Sandbox Portals</span>
+            <div class="flex gap-2 justify-center">
+              <button onclick="quickLogin('user')" class="px-3 py-1 rounded bg-cyan-500/20 hover:bg-cyan-500/35 text-cyan-300 font-mono text-[10px] border border-cyan-500/20 transition-all">
+                USER DECK
+              </button>
+              <button onclick="quickLogin('admin')" class="px-3 py-1 rounded bg-purple-500/20 hover:bg-purple-500/35 text-purple-300 font-mono text-[10px] border border-purple-500/20 transition-all">
+                ADMIN DECK
+              </button>
+            </div>
+          </div>
+
+          <form id="loginForm" class="space-y-4" onsubmit="handleLogin(event)">
+            <div>
+              <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1.5 tracking-widest">User ID / Email Address</label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400">
+                  <i data-lucide="user-cog" class="w-4 h-4"></i>
+                </span>
+                <input type="text" id="loginEmail" required placeholder="agent@nexus.io" class="w-full pl-10 pr-4 py-2.5 rounded-lg bg-slate-950 border border-cyan-500/20 text-slate-200 font-mono text-sm focus:border-cyan-500 focus:outline-none focus:ring-1 focus:ring-cyan-500/30 transition-all">
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between items-center mb-1.5">
+                <label class="block text-[10px] font-mono uppercase text-slate-400 tracking-widest">Secret Passcode</label>
+                <a href="#" onclick="navigateTo('forgot-password'); return false;" class="text-[10px] font-mono text-cyan-400 hover:text-cyan-200">FORGOT?</a>
+              </div>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400">
+                  <i data-lucide="key-round" class="w-4 h-4"></i>
+                </span>
+                <input type="password" id="loginPassword" required placeholder="••••••••" class="w-full pl-10 pr-10 py-2.5 rounded-lg bg-slate-950 border border-cyan-500/20 text-slate-200 font-mono text-sm focus:border-cyan-500 focus:outline-none focus:ring-1 focus:ring-cyan-500/30 transition-all">
+                <button type="button" onclick="togglePasswordVisibility('loginPassword')" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-200">
+                  <i data-lucide="eye" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" class="w-full py-3 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-display font-semibold text-xs tracking-widest uppercase hover:shadow-cyan-glow transition-all hover:scale-[1.01]">
+              ESTABLISH CONNECTION
+            </button>
+          </form>
+
+          <div class="text-center pt-2">
+            <p class="text-xs text-slate-400">
+              New node to the network? 
+              <a href="#" onclick="navigateTo('signup'); return false;" class="text-cyan-400 font-bold hover:underline">Synchronize Node</a>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= PAGE 3: AUTHENTICATION (SIGNUP) ================= -->
+      <section id="view-signup" class="view-pane hidden max-w-md mx-auto py-12 animate-fade-in">
+        <div class="glass-panel rounded-2xl p-8 border-cyan-500/30 space-y-6">
+          <div class="text-center space-y-2">
+            <div class="inline-flex w-12 h-12 rounded-xl bg-cyan-950/35 border border-cyan-500/30 items-center justify-center text-cyan-400 mb-2">
+              <i data-lucide="user-plus" class="w-6 h-6"></i>
+            </div>
+            <h2 class="font-display font-bold text-2xl uppercase tracking-wider text-slate-100">Node Synchronization</h2>
+            <p class="text-xs text-slate-400 font-mono">SYNC NEW VEHICLE OBU PROFILE</p>
+          </div>
+
+          <form id="signupForm" class="space-y-4" onsubmit="handleSignup(event)">
+            <div>
+              <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1.5 tracking-widest">Full Operator Name</label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400">
+                  <i data-lucide="user" class="w-4 h-4"></i>
+                </span>
+                <input type="text" id="signupName" required placeholder="Captain Dave" class="w-full pl-10 pr-4 py-2.5 rounded-lg bg-slate-950 border border-cyan-500/20 text-slate-200 font-mono text-sm focus:border-cyan-500 focus:outline-none transition-all">
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1.5 tracking-widest">Email Address</label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400">
+                  <i data-lucide="mail" class="w-4 h-4"></i>
+                </span>
+                <input type="email" id="signupEmail" required placeholder="dave@spacegate.com" class="w-full pl-10 pr-4 py-2.5 rounded-lg bg-slate-950 border border-cyan-500/20 text-slate-200 font-mono text-sm focus:border-cyan-500 focus:outline-none transition-all">
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1.5 tracking-widest">Vehicle RFID Code</label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400">
+                  <i data-lucide="nfc" class="w-4 h-4"></i>
+                </span>
+                <input type="text" id="signupRFID" placeholder="RFID-NEXUS-8819" class="w-full pl-10 pr-4 py-2.5 rounded-lg bg-slate-950 border border-cyan-500/20 text-slate-200 font-mono text-sm focus:border-cyan-500 focus:outline-none transition-all">
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1.5 tracking-widest">Generate Passcode</label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400">
+                  <i data-lucide="lock" class="w-4 h-4"></i>
+                </span>
+                <input type="password" id="signupPassword" required placeholder="••••••••" class="w-full pl-10 pr-10 py-2.5 rounded-lg bg-slate-950 border border-cyan-500/20 text-slate-200 font-mono text-sm focus:border-cyan-500 focus:outline-none transition-all">
+                <button type="button" onclick="togglePasswordVisibility('signupPassword')" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-200">
+                  <i data-lucide="eye" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" class="w-full py-3 rounded-lg bg-gradient-to-r from-purple-500 to-pink-600 text-white font-display font-semibold text-xs tracking-widest uppercase hover:shadow-purple-glow transition-all hover:scale-[1.01]">
+              SYNCHRONIZE DECK
+            </button>
+          </form>
+
+          <div class="text-center pt-2">
+            <p class="text-xs text-slate-400">
+              Already connected? 
+              <a href="#" onclick="navigateTo('login'); return false;" class="text-purple-400 font-bold hover:underline">Establish Link</a>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= PAGE 4: FORGOT PASSWORD ================= -->
+      <section id="view-forgot-password" class="view-pane hidden max-w-md mx-auto py-12 animate-fade-in">
+        <div class="glass-panel rounded-2xl p-8 border-cyan-500/30 space-y-6">
+          <div class="text-center space-y-2">
+            <div class="inline-flex w-12 h-12 rounded-xl bg-cyan-950/35 border border-cyan-500/30 items-center justify-center text-cyan-400 mb-2">
+              <i data-lucide="help-circle" class="w-6 h-6"></i>
+            </div>
+            <h2 class="font-display font-bold text-2xl uppercase tracking-wider text-slate-100">Passcode Recovery</h2>
+            <p class="text-xs text-slate-400 font-mono">DECRYPT MOCK PROFILE CREDENTIALS</p>
+          </div>
+
+          <p class="text-xs text-slate-400 leading-relaxed text-center font-mono">
+            Since this is running in sandbox mode, you can immediately reset or check mock users. Input your synchronized node email to retrieve.
+          </p>
+
+          <form id="forgotForm" class="space-y-4" onsubmit="handleForgot(event)">
+            <div>
+              <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1.5 tracking-widest">Synchronized Email</label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400">
+                  <i data-lucide="mail" class="w-4 h-4"></i>
+                </span>
+                <input type="email" id="forgotEmail" required placeholder="agent@nexus.io" class="w-full pl-10 pr-4 py-2.5 rounded-lg bg-slate-950 border border-cyan-500/20 text-slate-200 font-mono text-sm focus:border-cyan-500 focus:outline-none transition-all">
+              </div>
+            </div>
+
+            <button type="submit" class="w-full py-3 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-display font-semibold text-xs tracking-widest uppercase hover:shadow-cyan-glow transition-all">
+              RETRIEVE ACCESS KEYS
+            </button>
+          </form>
+
+          <div class="text-center pt-2">
+            <a href="#" onclick="navigateTo('login'); return false;" class="text-xs text-cyan-400 font-bold hover:underline">Return to Portal Login</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= PAGE 5: CORE DASHBOARD ================= -->
+      <section id="view-dashboard" class="view-pane hidden space-y-8 animate-fade-in">
+        
+        <!-- Welcome Card -->
+        <div class="glass-panel p-6 rounded-2xl border-cyan-500/20 flex flex-col md:flex-row items-center justify-between gap-4">
+          <div class="space-y-2">
+            <h2 class="font-display font-extrabold text-2xl tracking-wider text-slate-100 uppercase flex items-center gap-2">
+              <span class="text-cyan-400">COMMAND OVERVIEW:</span> <span id="dashWelcomeUser">GUEST INTERFACE</span>
+            </h2>
+            <p class="text-xs text-slate-400 font-mono max-w-xl">
+              Node status active. Dynamic parking grids are compiling vehicle data packets from 5.9 GHz sensors. Adjust simulated vehicle streams in the VANET Simulation tab.
+            </p>
+          </div>
+          <div class="flex items-center gap-3">
+            <!-- Dynamic Congestion Indicator widget -->
+            <div class="p-3 rounded-xl bg-slate-950 border border-cyan-500/10 flex items-center gap-3">
+              <div class="relative w-12 h-12 flex items-center justify-center">
+                <!-- SVG gauge ring -->
+                <svg class="w-12 h-12 -rotate-90">
+                  <circle cx="24" cy="24" r="20" class="stroke-slate-800 fill-none" stroke-width="3"></circle>
+                  <circle cx="24" cy="24" r="20" id="gaugeCircle" class="stroke-cyan-500 fill-none transition-all" stroke-width="3.5" stroke-dasharray="125" stroke-dashoffset="60"></circle>
+                </svg>
+                <span id="gaugeText" class="absolute font-mono text-[10px] font-bold text-cyan-400">52%</span>
+              </div>
+              <div class="font-mono text-[9px]">
+                <div class="text-slate-400 uppercase tracking-widest font-bold">GRID CONGESTION</div>
+                <div class="text-cyan-300 font-semibold" id="gaugeStatusText">STEADY FLOW</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Stat Glow Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          
+          <div class="glass-panel p-5 rounded-2xl border-cyan-500/20 glow-card relative overflow-hidden flex items-center justify-between">
+            <div class="space-y-1">
+              <span class="text-[10px] font-mono text-slate-400 uppercase tracking-widest font-semibold block">TOTAL CAP</span>
+              <div class="text-3xl font-display font-black text-slate-100" id="statTotalSlots">24</div>
+              <span class="text-[9px] font-mono text-cyan-400 tracking-wider">Zone A, B, & C Nodes</span>
+            </div>
+            <div class="w-11 h-11 rounded-lg bg-cyan-950/40 border border-cyan-500/25 flex items-center justify-center text-cyan-400">
+              <i data-lucide="layers" class="w-5 h-5"></i>
+            </div>
+          </div>
+
+          <div class="glass-panel p-5 rounded-2xl border-emerald-500/20 glow-card relative overflow-hidden flex items-center justify-between">
+            <div class="space-y-1">
+              <span class="text-[10px] font-mono text-slate-400 uppercase tracking-widest font-semibold block">AVAILABLE</span>
+              <div class="text-3xl font-display font-black text-emerald-400" id="statFreeSlots">14</div>
+              <span class="text-[9px] font-mono text-emerald-400 tracking-wider">Ready for OBU handshake</span>
+            </div>
+            <div class="w-11 h-11 rounded-lg bg-emerald-950/40 border border-emerald-500/25 flex items-center justify-center text-emerald-400">
+              <i data-lucide="check-circle" class="w-5 h-5 animate-pulse"></i>
+            </div>
+          </div>
+
+          <div class="glass-panel p-5 rounded-2xl border-red-500/20 glow-card relative overflow-hidden flex items-center justify-between">
+            <div class="space-y-1">
+              <span class="text-[10px] font-mono text-slate-400 uppercase tracking-widest font-semibold block">OCCUPIED</span>
+              <div class="text-3xl font-display font-black text-red-400" id="statOccupiedSlots">8</div>
+              <span class="text-[9px] font-mono text-red-400 tracking-wider">Active telemetry stream</span>
+            </div>
+            <div class="w-11 h-11 rounded-lg bg-red-950/40 border border-red-500/25 flex items-center justify-center text-red-400">
+              <i data-lucide="car" class="w-5 h-5"></i>
+            </div>
+          </div>
+
+          <div class="glass-panel p-5 rounded-2xl border-purple-500/20 glow-card-purple relative overflow-hidden flex items-center justify-between">
+            <div class="space-y-1">
+              <span class="text-[10px] font-mono text-slate-400 uppercase tracking-widest font-semibold block">RESERVED</span>
+              <div class="text-3xl font-display font-black text-purple-400" id="statReservedSlots">2</div>
+              <span class="text-[9px] font-mono text-purple-400 tracking-wider">Secured via Smart Contract</span>
+            </div>
+            <div class="w-11 h-11 rounded-lg bg-purple-950/40 border border-purple-500/25 flex items-center justify-center text-purple-400">
+              <i data-lucide="hourglass" class="w-5 h-5"></i>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Main Chart & AI Recommendation Side-by-Side -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Animated Analytics Chart -->
+          <div class="glass-panel p-6 rounded-2xl border-cyan-500/20 lg:col-span-2 space-y-4">
+            <div class="flex justify-between items-center">
+              <h3 class="font-display font-bold text-base text-slate-200 flex items-center gap-2">
+                <i data-lucide="bar-chart-3" class="w-4 h-4 text-cyan-400"></i> OCCUPANCY RATE OVER TIME (RSU LOG)
+              </h3>
+              <select class="px-2.5 py-1 rounded bg-slate-950 border border-cyan-500/20 font-mono text-xs text-cyan-400 focus:outline-none focus:border-cyan-500">
+                <option>LIVE TELEMETRY</option>
+                <option>24 HOUR LOG</option>
+              </select>
+            </div>
+            <div class="h-64 relative">
+              <canvas id="occupancyChart"></canvas>
+            </div>
+          </div>
+
+          <!-- AI Recommendation Panel -->
+          <div class="glass-panel p-6 rounded-2xl border-purple-500/20 space-y-4 flex flex-col justify-between">
+            <div class="space-y-3">
+              <div class="flex justify-between items-center">
+                <h3 class="font-display font-bold text-base text-slate-200 flex items-center gap-2">
+                  <i data-lucide="cpu" class="w-4 h-4 text-purple-400"></i> AI NEAREST SUGGESTION
+                </h3>
+                <span class="px-2 py-0.5 rounded bg-purple-500/20 border border-purple-500/30 text-[9px] text-purple-300 font-mono font-bold animate-pulse">INTELLIGENT</span>
+              </div>
+              
+              <!-- Core AI recommendation card -->
+              <div class="p-4 rounded-xl bg-purple-950/20 border border-purple-500/25 space-y-3 font-mono text-xs">
+                <div class="flex justify-between text-[10px] text-slate-400 border-b border-purple-500/10 pb-1.5">
+                  <span>INPUT GATEWAY:</span>
+                  <span class="text-purple-400">GATEWAY_NORTH</span>
+                </div>
+                <div class="flex justify-between">
+                  <span>SUGGESTED SPACE:</span>
+                  <span class="text-emerald-400 font-bold text-sm" id="aiSuggestedSlot">Slot A-3</span>
+                </div>
+                <div class="flex justify-between">
+                  <span>EST. ROUTE TIME:</span>
+                  <span class="text-purple-300">18 seconds</span>
+                </div>
+                <div class="flex justify-between">
+                  <span>EV CAPABILITY:</span>
+                  <span class="text-purple-300">Compatible</span>
+                </div>
+              </div>
+
+              <p class="text-[11px] text-slate-400 leading-relaxed">
+                The neural routing engine computes RSU proximity data, signal strength, and slot layout geometry to suggest the closest parking bay dynamically.
+              </p>
+            </div>
+
+            <button onclick="navigateTo('reservation')" class="w-full mt-4 py-2.5 rounded-xl bg-gradient-to-r from-purple-500 to-indigo-600 text-white font-display font-bold text-xs uppercase tracking-wider hover:shadow-purple-glow transition-all">
+              BOOK SUGGESTED SPACE
+            </button>
+          </div>
+        </div>
+
+        <!-- Real-Time Activity logs feed -->
+        <div class="glass-panel p-6 rounded-2xl border-cyan-500/25 space-y-4">
+          <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+            <h3 class="font-display font-bold text-base text-slate-200 flex items-center gap-2">
+              <i data-lucide="radio" class="w-4 h-4 text-cyan-400"></i> VANET DSRC RECEIVER (LIVE STREAM)
+            </h3>
+            <span class="px-2 py-0.5 rounded bg-cyan-950/30 border border-cyan-500/20 text-[9px] font-mono text-cyan-400">5.9 GHZ // ACTIVE</span>
+          </div>
+          
+          <div id="liveActivityLog" class="h-44 overflow-y-auto space-y-2 font-mono text-xs text-slate-300 pr-2">
+            <!-- Populated via script -->
+            <div class="p-2 rounded bg-slate-950/50 border border-slate-900 flex items-center justify-between">
+              <div>
+                <span class="text-cyan-400">[V2I HANDSHAKE]</span> OBU_VEHICLE_18 connecting to RSU_NORTH...
+              </div>
+              <span class="text-slate-500 text-[10px]">Just now</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= PAGE 6: SMART PARKING SLOTS GRID ================= -->
+      <section id="view-slots" class="view-pane hidden space-y-8 animate-fade-in">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <h2 class="font-display font-extrabold text-2xl tracking-wider text-slate-100 uppercase">
+              SMART SLOT CONTROL GRID
+            </h2>
+            <p class="text-xs text-slate-400 font-mono">
+              Live status mapping of parking bays. Click on slots to inspect telemetry packets.
+            </p>
+          </div>
+
+          <!-- Filters -->
+          <div class="flex flex-wrap items-center gap-2 font-mono text-xs">
+            <select id="filterZone" onchange="filterSlotsGrid()" class="px-3 py-2 rounded-lg bg-slate-950 border border-cyan-500/20 text-cyan-400 focus:outline-none focus:border-cyan-500">
+              <option value="all">ALL ZONES</option>
+              <option value="A">ZONE A (HIGHWAY FRONT)</option>
+              <option value="B">ZONE B (EV INTEGRATED)</option>
+              <option value="C">ZONE C (STANDARD)</option>
+            </select>
+            <select id="filterType" onchange="filterSlotsGrid()" class="px-3 py-2 rounded-lg bg-slate-950 border border-cyan-500/20 text-cyan-400 focus:outline-none focus:border-cyan-500">
+              <option value="all">ALL TYPES</option>
+              <option value="EV">EV FAST CHARGING</option>
+              <option value="Standard">STANDARD SPACES</option>
+              <option value="Disabled">ACCESSIBILITY BAYS</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Legend -->
+        <div class="flex items-center gap-6 p-4 rounded-xl bg-cyan-950/10 border border-cyan-500/10 font-mono text-xs">
+          <div class="flex items-center gap-2">
+            <span class="w-3.5 h-3.5 rounded bg-emerald-500 shadow-cyan-glow"></span>
+            <span class="text-emerald-300">AVAILABLE</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-3.5 h-3.5 rounded bg-red-500"></span>
+            <span class="text-red-300">OCCUPIED</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-3.5 h-3.5 rounded bg-yellow-500 animate-pulse"></span>
+            <span class="text-yellow-300">RESERVED</span>
+          </div>
+        </div>
+
+        <!-- Primary Grid Layout & Drawer Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+          
+          <!-- Parking Grid -->
+          <div class="lg:col-span-3">
+            <div id="parkingSlotsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              <!-- Dynamically populated slots -->
+            </div>
+          </div>
+
+          <!-- Live Drawer telemetry container -->
+          <div class="glass-panel p-6 rounded-2xl border-cyan-500/20 h-fit space-y-4">
+            <div class="flex justify-between items-center border-b border-cyan-500/10 pb-3">
+              <h3 class="font-display font-bold text-base text-slate-200 flex items-center gap-2">
+                <i data-lucide="info" class="w-4 h-4 text-cyan-400"></i> BAY DIAGNOSTIC
+              </h3>
+              <span class="px-2 py-0.5 rounded bg-cyan-950/20 border border-cyan-500/20 text-[9px] font-mono text-cyan-400">TELEMETRY</span>
+            </div>
+
+            <div id="slotDrawerEmpty" class="text-center py-12 text-slate-500 font-mono text-xs">
+              Click a slot in the grid to establish OBU data link.
+            </div>
+
+            <!-- Populated drawer telemetry details -->
+            <div id="slotDrawerContent" class="hidden space-y-4 font-mono text-xs">
+              <div class="flex justify-between items-center">
+                <span class="text-slate-400">BAY CONFIG CODE:</span>
+                <span id="drawerBayCode" class="text-cyan-300 font-bold text-sm">A-1</span>
+              </div>
+              <div class="flex justify-between">
+                <span>BAY CLASSIFICATION:</span>
+                <span id="drawerBayType" class="text-slate-200">Standard</span>
+              </div>
+              <div class="flex justify-between">
+                <span>SYSTEM STATUS:</span>
+                <span id="drawerBayStatus" class="font-bold">AVAILABLE</span>
+              </div>
+              <div class="flex justify-between">
+                <span>OBU UNIT LINK:</span>
+                <span id="drawerBayOBU" class="text-slate-400">N/A</span>
+              </div>
+              <div class="flex justify-between">
+                <span>SIGNAL STRENGTH:</span>
+                <span id="drawerBaySignal" class="text-slate-400">N/A</span>
+              </div>
+              <div class="flex justify-between border-t border-cyan-500/10 pt-2.5">
+                <span>ESTIMATED RATE:</span>
+                <span id="drawerBayRate" class="text-cyan-400 font-bold">$4.00/hr</span>
+              </div>
+
+              <div id="drawerActionContainer" class="pt-4">
+                <!-- Action button (e.g. Reservation) -->
+                <button id="drawerReserveBtn" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-display font-bold text-xs uppercase tracking-wider hover:shadow-cyan-glow transition-all">
+                  SECURE RESERVATION
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ================= PAGE 7: SPACE RESERVATION ================= -->
+      <section id="view-reservation" class="view-pane hidden space-y-8 animate-fade-in">
+        <div class="space-y-1">
+          <h2 class="font-display font-extrabold text-2xl tracking-wider text-slate-100 uppercase">
+            SPACE RESERVATION PORTAL
+          </h2>
+          <p class="text-xs text-slate-400 font-mono">
+            Input vehicle parameters to encrypt space reservation on the RSU node.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          
+          <!-- Booking Form -->
+          <div class="lg:col-span-2 glass-panel p-6 rounded-2xl border-cyan-500/20 space-y-6">
+            <h3 class="font-display font-bold text-lg text-slate-200 flex items-center gap-2 border-b border-slate-800 pb-3">
+              <i data-lucide="ticket-percent" class="w-5 h-5 text-cyan-400"></i> INITIALIZE RESERVATION TICKET
+            </h3>
+
+            <form id="reservationForm" class="grid grid-cols-1 sm:grid-cols-2 gap-6" onsubmit="handleReservation(event)">
+              <div>
+                <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1.5 tracking-widest">Select Parking Bay</label>
+                <select id="reserveSlotSelect" required class="w-full px-3 py-2.5 rounded-lg bg-slate-950 border border-cyan-500/20 text-slate-200 font-mono text-sm focus:border-cyan-500 focus:outline-none">
+                  <!-- Dynamically populated with available slots -->
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1.5 tracking-widest">Vehicle Classification</label>
+                <select id="reserveVehicleType" required class="w-full px-3 py-2.5 rounded-lg bg-slate-950 border border-cyan-500/20 text-slate-200 font-mono text-sm focus:border-cyan-500 focus:outline-none">
+                  <option value="Sedan">Sedan (Standard)</option>
+                  <option value="SUV">SUV (Large)</option>
+                  <option value="EV">Electric Vehicle (Charging Required)</option>
+                  <option value="Motorcycle">Motorcycle (Slim Space)</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1.5 tracking-widest">Vehicle License Plate</label>
+                <input type="text" id="reservePlate" placeholder="NEX-778-9" required class="w-full px-3 py-2.5 rounded-lg bg-slate-950 border border-cyan-500/20 text-slate-200 font-mono text-sm focus:border-cyan-500 focus:outline-none">
+              </div>
+
+              <div>
+                <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1.5 tracking-widest">Reservation Duration (Hours)</label>
+                <div class="flex items-center gap-3">
+                  <input type="range" id="reserveDuration" min="1" max="12" value="2" oninput="updateReservePrice()" class="w-full h-1.5 bg-slate-950 rounded-lg appearance-none cursor-pointer accent-cyan-500">
+                  <span id="reserveDurationLabel" class="font-mono text-sm font-bold text-cyan-400 shrink-0 w-12 text-right">2 hrs</span>
+                </div>
+              </div>
+
+              <div class="sm:col-span-2 p-4 rounded-xl bg-cyan-950/20 border border-cyan-500/10 flex justify-between items-center font-mono">
+                <div>
+                  <div class="text-[10px] text-slate-400 uppercase tracking-widest">Estimated Reservation Cost</div>
+                  <div class="text-[11px] text-cyan-500">Includes dynamic RSU utility fees</div>
+                </div>
+                <div class="text-2xl font-display font-black text-cyan-400" id="reserveEstimatedCost">
+                  $8.00
+                </div>
+              </div>
+
+              <button type="submit" class="sm:col-span-2 py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-display font-semibold text-xs tracking-widest uppercase hover:shadow-cyan-glow transition-all hover:scale-[1.01]">
+                BROADCAST RESERVATION PACKET
+              </button>
+            </form>
+          </div>
+
+          <!-- Active Ticket Drawer / Receipt -->
+          <div class="glass-panel p-6 rounded-2xl border-purple-500/20 space-y-6 flex flex-col justify-between">
+            <div class="space-y-4">
+              <h3 class="font-display font-bold text-lg text-slate-200 flex items-center gap-2 border-b border-slate-800 pb-3">
+                <i data-lucide="qr-code" class="w-5 h-5 text-purple-400"></i> SYSTEM ACCESS PASS
+              </h3>
+
+              <div id="ticketEmpty" class="text-center py-20 text-slate-500 font-mono text-xs">
+                No active session ticket found. Fill in the reservation form to generate a pass.
+              </div>
+
+              <!-- Ticket generated layout -->
+              <div id="ticketLayout" class="hidden space-y-4 border-2 border-dashed border-cyan-500/20 rounded-xl p-4 font-mono text-xs text-center bg-slate-950/30">
+                <div class="text-cyan-400 font-display font-bold text-sm tracking-wider">GATE ENTRY SCANNER PASS</div>
+                <div class="text-[9px] text-slate-400">OBU TRANSCEIVER VALIDATED</div>
+
+                <!-- Canvas QR code renderer -->
+                <div class="flex justify-center my-4">
+                  <canvas id="ticketQR" width="130" height="130" class="border border-cyan-500/20 p-2 bg-white rounded-lg"></canvas>
+                </div>
+
+                <div class="space-y-1.5 text-left text-[11px] border-t border-slate-900 pt-3">
+                  <div class="flex justify-between"><span>TICKET HASH:</span><span id="ticketIdDisplay" class="text-purple-400 text-[10px]">TKT-3829-91</span></div>
+                  <div class="flex justify-between"><span>ASSIGNED SPACE:</span><span id="ticketSlotDisplay" class="text-emerald-400 font-bold">A-3</span></div>
+                  <div class="flex justify-between"><span>LICENSE PLATE:</span><span id="ticketPlateDisplay" class="text-slate-300">NEX-778-9</span></div>
+                  <div class="flex justify-between"><span>DURATION:</span><span id="ticketDurationDisplay" class="text-slate-300">2 hrs</span></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Booking History Trigger button -->
+            <button onclick="toggleHistoryModal(true)" class="w-full py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-400 font-mono text-xs hover:text-slate-200 transition-colors">
+              VIEW TRANSACTION LOG HISTORY
+            </button>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ================= PAGE 8: VANET SIMULATOR ================= -->
+      <section id="view-simulation" class="view-pane hidden space-y-6 animate-fade-in">
+        
+        <!-- Welcome banner simulator -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <h2 class="font-display font-extrabold text-2xl tracking-wider text-slate-100 uppercase">
+              VANET COMMUNICATION SIMULATION
+            </h2>
+            <p class="text-xs text-slate-400 font-mono">
+              Vehicle-to-Infrastructure (V2I) traffic stream simulation. Emergency override injects preemption commands.
+            </p>
+          </div>
+          
+          <div class="flex flex-wrap gap-2">
+            <!-- Emergency Preemption Button -->
+            <button onclick="injectEmergencyVehicle()" class="px-5 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white font-display font-bold text-xs uppercase tracking-wider hover:shadow-red-500/30 shadow-lg transition-all animate-pulse flex items-center gap-2">
+              <i data-lucide="shield-alert" class="w-4 h-4 text-white"></i> ACTIVATE EMERGENCY PREEMPTION
+            </button>
+          </div>
+        </div>
+
+        <!-- Simulation Grid Layout -->
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+          
+          <!-- Interactive HTML5 Canvas Simulation Screen -->
+          <div class="lg:col-span-3 glass-panel rounded-2xl border-cyan-500/20 overflow-hidden relative shadow-inner">
+            <div class="absolute top-3 left-3 z-10 px-3 py-1.5 rounded-lg bg-slate-950/80 backdrop-blur border border-cyan-500/30 text-xs font-mono text-cyan-400 flex items-center gap-2">
+              <span class="relative flex h-2 w-2">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-2 w-2 bg-cyan-500"></span>
+              </span>
+              <span>LIVE RSU TRANSCEIVER SCOPE</span>
+            </div>
+            
+            <canvas id="vanetCanvas" class="w-full block bg-slate-950" style="height: 480px;"></canvas>
+          </div>
+
+          <!-- Simulator Control Panel -->
+          <div class="glass-panel p-6 rounded-2xl border-purple-500/20 space-y-6">
+            <h3 class="font-display font-bold text-base text-slate-200 border-b border-slate-800 pb-3 flex items-center gap-2">
+              <i data-lucide="settings-2" class="w-4 h-4 text-purple-400"></i> TRANSMISSION DAMPENERS
+            </h3>
+
+            <!-- Spawner rate -->
+            <div class="space-y-2 font-mono text-xs">
+              <div class="flex justify-between">
+                <span>VEHICLE SPAWN DENSITY</span>
+                <span id="spawnDensityLabel" class="text-cyan-400 font-bold">50%</span>
+              </div>
+              <input type="range" id="spawnDensitySlider" min="10" max="100" value="50" oninput="updateSimControls()" class="w-full h-1 bg-slate-950 rounded appearance-none cursor-pointer accent-cyan-500">
+            </div>
+
+            <!-- Signal Range -->
+            <div class="space-y-2 font-mono text-xs">
+              <div class="flex justify-between">
+                <span>DSRC WIRELESS RANGE</span>
+                <span id="simRangeLabel" class="text-cyan-400 font-bold">120m</span>
+              </div>
+              <input type="range" id="simRangeSlider" min="50" max="250" value="120" oninput="updateSimControls()" class="w-full h-1 bg-slate-950 rounded appearance-none cursor-pointer accent-cyan-500">
+            </div>
+
+            <!-- Packet Loss Ratio Slider -->
+            <div class="space-y-2 font-mono text-xs">
+              <div class="flex justify-between">
+                <span>PACKET DROP SIMULATOR</span>
+                <span id="simLossLabel" class="text-red-400 font-bold">0%</span>
+              </div>
+              <input type="range" id="simLossSlider" min="0" max="40" value="0" oninput="updateSimControls()" class="w-full h-1 bg-slate-950 rounded appearance-none cursor-pointer accent-cyan-500">
+            </div>
+
+            <!-- Information panel -->
+            <div class="p-3 rounded-lg bg-slate-950 border border-slate-900 font-mono text-[10px] space-y-2 text-slate-400 leading-relaxed">
+              <span class="text-purple-400 font-bold uppercase tracking-widest block">VANET PACKET PROTOCOL:</span>
+              <p>OBU (On-Board Unit) transmits slot searches using IEEE 802.11p WAVE standards. RSU suggestion handles the space reservation asynchronously.</p>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Simulation Logs Console terminal -->
+        <div class="glass-panel p-5 rounded-2xl border-cyan-500/25 space-y-4">
+          <div class="flex justify-between items-center border-b border-slate-800 pb-2">
+            <h3 class="font-display font-bold text-base text-slate-200 flex items-center gap-2">
+              <i data-lucide="terminal" class="w-4 h-4 text-cyan-400"></i> RSU COMMUNICATOR TELEMETRY SHELL
+            </h3>
+            <button onclick="clearConsoleLog()" class="px-2.5 py-1 rounded bg-slate-950 border border-slate-800 text-[10px] font-mono text-slate-400 hover:text-slate-200">
+              Clear Shell
+            </button>
+          </div>
+          
+          <div id="simConsoleLogs" class="h-44 overflow-y-auto font-mono text-xs text-cyan-300 space-y-1.5 p-3 rounded-xl bg-slate-950 border border-cyan-950 relative scanlines">
+            <!-- Simulated console logs -->
+            <div><span class="text-slate-500">[15:21:00.021]</span> Nexus-Park RSU Network listener initialized on 5.9 GHz.</div>
+            <div><span class="text-slate-500">[15:21:00.045]</span> Local system caching active. REST endpoints running on sandbox.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= PAGE 9: ADMIN PANEL ================= -->
+      <section id="view-admin" class="view-pane hidden space-y-8 animate-fade-in">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <h2 class="font-display font-extrabold text-2xl tracking-wider text-purple-100 uppercase">
+              NODE ADMIN CONTROL CENTER
+            </h2>
+            <p class="text-xs text-purple-400 font-mono">
+              Configure slots, inspect bookings database, and trigger server socket simulations.
+            </p>
+          </div>
+
+          <div class="flex gap-2">
+            <button onclick="openAddSlotModal()" class="px-4 py-2 rounded-lg bg-purple-600 hover:bg-purple-700 text-white font-display font-bold text-xs uppercase tracking-widest hover:shadow-purple-glow transition-all flex items-center gap-2">
+              <i data-lucide="plus-circle" class="w-4 h-4"></i> Add Parking Slot
+            </button>
+          </div>
+        </div>
+
+        <!-- System state actions -->
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+          <div class="glass-panel p-5 rounded-2xl border-purple-500/20 lg:col-span-3 space-y-4">
+            <h3 class="font-display font-bold text-base text-slate-200 flex items-center gap-2 border-b border-slate-800 pb-3">
+              <i data-lucide="shield-check" class="w-4 h-4 text-purple-400"></i> MANAGE PARKING BAY STATES
+            </h3>
+            
+            <div class="overflow-x-auto">
+              <table class="w-full text-left font-mono text-xs border-collapse">
+                <thead>
+                  <tr class="border-b border-purple-500/10 text-purple-400">
+                    <th class="py-2.5">Slot ID</th>
+                    <th>Classification</th>
+                    <th>Dynamic Fee</th>
+                    <th>Current Status</th>
+                    <th>Sensor ID</th>
+                    <th class="text-right">Interactive Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="adminSlotsTable">
+                  <!-- Dynamically populated slots -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Analytics and Database Summary -->
+          <div class="glass-panel p-5 rounded-2xl border-purple-500/20 space-y-6">
+            <h3 class="font-display font-bold text-base text-slate-200 flex items-center gap-2 border-b border-slate-800 pb-3">
+              <i data-lucide="database" class="w-4 h-4 text-purple-400"></i> DB RECORDS SUMMARY
+            </h3>
+
+            <div class="space-y-4 font-mono text-xs">
+              <div class="flex justify-between border-b border-slate-900 pb-2">
+                <span>Cached Users:</span>
+                <span id="adminStatUsers" class="text-purple-400 font-bold">2</span>
+              </div>
+              <div class="flex justify-between border-b border-slate-900 pb-2">
+                <span>System Bookings:</span>
+                <span id="adminStatBookings" class="text-purple-400 font-bold">0</span>
+              </div>
+              <div class="flex justify-between border-b border-slate-900 pb-2">
+                <span>Active Sessions:</span>
+                <span class="text-purple-400 font-bold">1</span>
+              </div>
+            </div>
+
+            <div class="p-3 rounded-lg bg-purple-950/20 border border-purple-500/15 font-mono text-[10px] text-slate-400">
+              <span class="text-purple-400 font-bold block mb-1">MOCK SOCKET SERVER CONTROL</span>
+              Toggle slots status in the table to trigger simulated WebSocket broadcasts. Dashboard charts and status cards sync in real time.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= PAGE 10: ABOUT VANET ================= -->
+      <section id="view-about" class="view-pane hidden space-y-8 animate-fade-in py-6">
+        <div class="max-w-3xl mx-auto space-y-6 text-center">
+          <h2 class="font-display font-extrabold text-3xl text-slate-100 uppercase tracking-wide">
+            VANET Parking Architecture Model
+          </h2>
+          <p class="text-slate-400 text-sm leading-relaxed max-w-xl mx-auto">
+            A Vehicular Ad-Hoc Network (VANET) is a subnet of Intelligent Transportation Systems (ITS) that enables wireless routing communications between moving vehicle nodes and static infrastructural assets.
+          </p>
+        </div>
+
+        <!-- Interactive Flowchart Diagram -->
+        <div class="glass-panel p-6 rounded-2xl border-cyan-500/20 max-w-4xl mx-auto space-y-6">
+          <h3 class="font-display font-bold text-base text-cyan-300 flex justify-center items-center gap-2">
+            <i data-lucide="network" class="w-4 h-4 text-cyan-400 animate-pulse"></i> PACKET TRANSPORT ROUTE
+          </h3>
+          
+          <!-- Visual flow schema -->
+          <div class="grid grid-cols-1 md:grid-cols-5 gap-4 items-center text-center font-mono text-xs">
+            
+            <div class="p-4 rounded-xl bg-slate-950/60 border border-slate-800/80 space-y-2 glow-card">
+              <div class="font-bold text-cyan-400">Vehicle OBU</div>
+              <p class="text-[10px] text-slate-500">IEEE 802.11p WAVE transmitter sends status queries.</p>
+            </div>
+
+            <div class="text-slate-600 flex justify-center py-2 md:py-0">
+              <i data-lucide="chevrons-right" class="w-6 h-6 text-cyan-500 rotate-90 md:rotate-0"></i>
+            </div>
+
+            <div class="p-4 rounded-xl bg-slate-950/60 border border-slate-800/80 space-y-2 glow-card-purple">
+              <div class="font-bold text-purple-400">Roadside Unit</div>
+              <p class="text-[10px] text-slate-500">Edge node verifies layout capacity in real-time.</p>
+            </div>
+
+            <div class="text-slate-600 flex justify-center py-2 md:py-0">
+              <i data-lucide="chevrons-right" class="w-6 h-6 text-purple-500 rotate-90 md:rotate-0"></i>
+            </div>
+
+            <div class="p-4 rounded-xl bg-slate-950/60 border border-slate-800/80 space-y-2 glow-card">
+              <div class="font-bold text-emerald-400">Central Cloud</div>
+              <p class="text-[10px] text-slate-500">Syncs booking transactions, database caches and JWT keys.</p>
+            </div>
+
+          </div>
+
+          <div class="text-xs text-slate-400 text-center leading-relaxed font-sans max-w-2xl mx-auto pt-4 border-t border-slate-900">
+            By shifting core decisions to RSU nodes at the highway edge, space allocation latency drops below 20 milliseconds, eliminating standard cloud queues and urban congestion.
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= PAGE 11: CONTACT PAGE ================= -->
+      <section id="view-contact" class="view-pane hidden max-w-xl mx-auto py-8 animate-fade-in">
+        <div class="glass-panel p-8 rounded-2xl border-cyan-500/25 space-y-6">
+          <div class="text-center space-y-2">
+            <h2 class="font-display font-bold text-2xl uppercase tracking-wider text-slate-100">Contact Node RSU</h2>
+            <p class="text-xs text-slate-400 font-mono">BROADCAST SIGNAL FEEDBACKS</p>
+          </div>
+
+          <form id="contactForm" class="space-y-4" onsubmit="handleContact(event)">
+            <div>
+              <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1.5 tracking-widest">Callsign / Name</label>
+              <input type="text" id="contactName" required placeholder="Dave Bowman" class="w-full px-3 py-2.5 rounded-lg bg-slate-950 border border-cyan-500/20 text-slate-200 font-mono text-sm focus:border-cyan-500 focus:outline-none">
+            </div>
+
+            <div>
+              <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1.5 tracking-widest">Digital Frequency / Email</label>
+              <input type="email" id="contactEmail" required placeholder="dave@hal9000.net" class="w-full px-3 py-2.5 rounded-lg bg-slate-950 border border-cyan-500/20 text-slate-200 font-mono text-sm focus:border-cyan-500 focus:outline-none">
+            </div>
+
+            <div>
+              <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1.5 tracking-widest">Transmission / Message</label>
+              <textarea id="contactMessage" rows="4" required placeholder="Transmit transmission logs..." class="w-full px-3 py-2.5 rounded-lg bg-slate-950 border border-cyan-500/20 text-slate-200 font-mono text-sm focus:border-cyan-500 focus:outline-none"></textarea>
+            </div>
+
+            <button type="submit" class="w-full py-3 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-display font-semibold text-xs tracking-widest uppercase hover:shadow-cyan-glow transition-all">
+              BROADCAST SIGNAL
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ================= PAGE 12: USER PROFILE ================= -->
+      <section id="view-profile" class="view-pane hidden max-w-2xl mx-auto py-6 animate-fade-in space-y-6">
+        <div class="glass-panel p-6 rounded-2xl border-cyan-500/20 space-y-6">
+          <div class="flex flex-col sm:flex-row items-center gap-6 border-b border-slate-800 pb-6">
+            <img id="profileAvatar" class="w-20 h-20 rounded-full border-2 border-cyan-500/50 shadow-cyan-glow bg-slate-950 p-1" src="https://api.dicebear.com/7.x/bottts/svg?seed=NexusUser" alt="User Avatar">
+            
+            <div class="space-y-1 text-center sm:text-left">
+              <h2 id="profileUsername" class="font-display font-black text-2xl text-slate-100 uppercase tracking-wide">Operator</h2>
+              <p id="profileEmail" class="text-xs text-cyan-400 font-mono">agent@nexus.io</p>
+              <div class="flex gap-2 justify-center sm:justify-start pt-1.5">
+                <span id="profileRoleBadge" class="px-2.5 py-0.5 rounded bg-purple-500/25 border border-purple-500/30 text-[9px] font-mono text-purple-300 font-bold uppercase tracking-widest">OBU OPERATOR</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 font-mono text-xs">
+            <div class="p-4 rounded-xl bg-slate-950/40 border border-slate-800/80 space-y-2">
+              <div class="text-slate-400 uppercase tracking-widest text-[9px]">RFID TRANSPONDER CODE:</div>
+              <div class="text-slate-200 font-bold" id="profileRFID">RFID-NEXUS-8819</div>
+            </div>
+
+            <div class="p-4 rounded-xl bg-slate-950/40 border border-slate-800/80 space-y-2">
+              <div class="text-slate-400 uppercase tracking-widest text-[9px]">DECK BALANCES:</div>
+              <div class="text-cyan-400 font-bold text-sm" id="profileBalance">$50.00</div>
+            </div>
+          </div>
+
+          <!-- Add Balance simulator -->
+          <div class="p-4 rounded-xl bg-cyan-950/15 border border-cyan-500/10 flex items-center justify-between gap-4 flex-wrap">
+            <div class="font-mono text-xs">
+              <span class="text-cyan-400 font-bold block mb-1">RECHARGE OBU TRANSPONDER</span>
+              Simulate replenishing dynamic tolls.
+            </div>
+            <button onclick="rechargeProfileBalance()" class="px-4 py-2 rounded-lg bg-cyan-600/25 hover:bg-cyan-500/35 border border-cyan-500/40 text-cyan-300 font-display font-bold text-xs uppercase tracking-wider transition-all">
+              Add $20.00
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- FLOATING CHATBOT WIDGET -->
+  <div class="fixed bottom-4 right-4 z-50">
+    <!-- Chat Icon Trigger -->
+    <button onclick="toggleChatbot()" class="relative w-12 h-12 rounded-full bg-gradient-to-tr from-cyan-500 to-purple-600 shadow-purple-glow flex items-center justify-center text-white hover:scale-105 transition-all">
+      <i data-lucide="message-square" class="w-5 h-5"></i>
+      <span class="absolute top-0 right-0 w-3 h-3 bg-red-500 rounded-full border-2 border-slate-950"></span>
+    </button>
+
+    <!-- Chat window wrapper -->
+    <div id="chatbotWindow" class="hidden absolute bottom-14 right-0 w-80 glass-panel rounded-2xl p-4 flex flex-col justify-between gap-3 shadow-2xl border-cyan-500/30">
+      <div class="flex justify-between items-center border-b border-cyan-500/10 pb-2">
+        <div class="flex items-center gap-2">
+          <div class="w-2.5 h-2.5 bg-emerald-500 rounded-full animate-ping"></div>
+          <h4 class="text-sm font-display font-bold text-slate-100">VANET CO-PILOT</h4>
+        </div>
+        <button onclick="toggleChatbot()" class="text-slate-500 hover:text-slate-300">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Messages body -->
+      <div id="chatbotMessages" class="h-64 overflow-y-auto space-y-2.5 text-xs font-mono pr-1">
+        <div class="p-2 rounded bg-cyan-950/20 border-l-2 border-cyan-500">
+          Hello! I am your RSU routing assistant. Ask me questions like "Suggest a slot" or "Explain RSU/OBU communication".
+        </div>
+      </div>
+
+      <!-- Inputs -->
+      <form onsubmit="handleChatbotSend(event)" class="flex gap-2">
+        <input type="text" id="chatbotInput" placeholder="Query routing nodes..." class="flex-grow px-3 py-2 rounded-lg bg-slate-950 border border-cyan-500/20 text-slate-200 font-mono text-xs focus:border-cyan-500 focus:outline-none">
+        <button type="submit" class="px-3.5 rounded-lg bg-cyan-600/30 border border-cyan-500/30 text-cyan-400 hover:bg-cyan-500/20 transition-all">
+          <i data-lucide="send" class="w-3.5 h-3.5"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- BOOKINGS HISTORY MODAL -->
+  <div id="historyModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel w-full max-w-2xl rounded-2xl p-6 border-cyan-500/25 space-y-6">
+      <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+        <h3 class="font-display font-bold text-lg text-slate-200 flex items-center gap-2">
+          <i data-lucide="history" class="w-5 h-5 text-cyan-400"></i> TRANSACTION BOOKING LEDGER
+        </h3>
+        <button onclick="toggleHistoryModal(false)" class="text-slate-500 hover:text-slate-300">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="overflow-x-auto max-h-80">
+        <table class="w-full text-left font-mono text-xs border-collapse">
+          <thead>
+            <tr class="border-b border-cyan-500/10 text-cyan-400">
+              <th class="py-2.5">Pass ID</th>
+              <th>Bay</th>
+              <th>Plate Code</th>
+              <th>Duration</th>
+              <th>Status</th>
+              <th class="text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody">
+            <!-- Dynamically populated bookings list -->
+            <tr>
+              <td colspan="6" class="text-center py-10 text-slate-500">No transactions recorded.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD SLOT MODAL -->
+  <div id="addSlotModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel w-full max-w-md rounded-2xl p-6 border-purple-500/25 space-y-5">
+      <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+        <h3 class="font-display font-bold text-lg text-slate-200 flex items-center gap-2">
+          <i data-lucide="plus-circle" class="w-5 h-5 text-purple-400"></i> ADD PARKING SLOT
+        </h3>
+        <button onclick="toggleAddSlotModal(false)" class="text-slate-500 hover:text-slate-300">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="addSlotForm" class="space-y-4 font-mono text-xs" onsubmit="handleAddSlot(event)">
+        <div>
+          <label class="block text-[10px] uppercase text-slate-400 mb-1.5 tracking-widest">Slot Name / ID</label>
+          <input type="text" id="addSlotId" placeholder="D-1" required class="w-full px-3 py-2 rounded bg-slate-950 border border-purple-500/20 text-slate-200 focus:border-purple-500 focus:outline-none">
+        </div>
+
+        <div>
+          <label class="block text-[10px] uppercase text-slate-400 mb-1.5 tracking-widest">Zone Area</label>
+          <select id="addSlotZone" required class="w-full px-3 py-2 rounded bg-slate-950 border border-purple-500/20 text-slate-200 focus:outline-none">
+            <option value="A">ZONE A (Front)</option>
+            <option value="B">ZONE B (EV)</option>
+            <option value="C">ZONE C (Standard)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-[10px] uppercase text-slate-400 mb-1.5 tracking-widest">Slot Classification</label>
+          <select id="addSlotType" required class="w-full px-3 py-2 rounded bg-slate-950 border border-purple-500/20 text-slate-200 focus:outline-none">
+            <option value="Standard">Standard Space</option>
+            <option value="EV">EV Fast Charger</option>
+            <option value="Disabled">Accessibility</option>
+          </select>
+        </div>
+
+        <button type="submit" class="w-full py-2.5 rounded bg-gradient-to-r from-purple-500 to-indigo-600 text-white font-display font-bold text-xs uppercase tracking-wider hover:shadow-purple-glow transition-all">
+          SYNC NEW BAY
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toastContainer" class="fixed bottom-4 left-4 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- FOOTER -->
+  <footer class="glass-panel border-x-0 border-b-0 px-4 md:px-8 py-4 flex flex-col sm:flex-row items-center justify-between text-[10px] font-mono text-slate-500 gap-4 mt-6">
+    <div>
+      <span>© 2026 NEXUS-PARK NETWORKS. LICENSED BY DSRC PROTOCOL GROUP.</span>
+    </div>
+    <div class="flex items-center gap-6">
+      <a href="#" onclick="navigateTo('about'); return false;" class="hover:text-cyan-400 transition-colors">VANET DOCS</a>
+      <a href="#" onclick="navigateTo('contact'); return false;" class="hover:text-cyan-400 transition-colors">RSU NODE REPORT</a>
+      <span class="text-purple-400">ENCRYPTED SESSION SECURE // SHA-256</span>
+    </div>
+  </footer>
+
+  <!-- ==================== FRONTEND CONTROLLER SCRIPT ==================== -->
+  <script>
+    // ----------------------------------------------------
+    // 1. APPLICATION DATA & INITIAL Caches
+    // ----------------------------------------------------
+    const defaultSlots = [
+      { id: "A-1", zone: "A", type: "Standard", status: "occupied", vehicle: "MH-04-A-1102", sensorId: "S-A01", rsuId: "RSU_NORTH" },
+      { id: "A-2", zone: "A", type: "Standard", status: "available", vehicle: null, sensorId: "S-A02", rsuId: "RSU_NORTH" },
+      { id: "A-3", zone: "A", type: "EV", status: "available", vehicle: null, sensorId: "S-A03", rsuId: "RSU_NORTH" },
+      { id: "A-4", zone: "A", type: "Disabled", status: "occupied", vehicle: "GJ-01-D-9981", sensorId: "S-A04", rsuId: "RSU_NORTH" },
+      { id: "B-1", zone: "B", type: "EV", status: "available", vehicle: null, sensorId: "S-B01", rsuId: "RSU_SOUTH" },
+      { id: "B-2", zone: "B", type: "EV", status: "occupied", vehicle: "DL-02-E-8827", sensorId: "S-B02", rsuId: "RSU_SOUTH" },
+      { id: "B-3", zone: "B", type: "EV", status: "reserved", vehicle: "MH-12-R-3000", sensorId: "S-B03", rsuId: "RSU_SOUTH" },
+      { id: "B-4", zone: "B", type: "Standard", status: "available", vehicle: null, sensorId: "S-B04", rsuId: "RSU_SOUTH" },
+      { id: "C-1", zone: "C", type: "Standard", status: "available", vehicle: null, sensorId: "S-C01", rsuId: "RSU_SOUTH" },
+      { id: "C-2", zone: "C", type: "Standard", status: "occupied", vehicle: "KA-03-P-2022", sensorId: "S-C02", rsuId: "RSU_SOUTH" },
+      { id: "C-3", zone: "C", type: "Standard", status: "available", vehicle: null, sensorId: "S-C03", rsuId: "RSU_SOUTH" },
+      { id: "C-4", zone: "C", type: "Standard", status: "available", vehicle: null, sensorId: "S-C04", rsuId: "RSU_SOUTH" }
+    ];
+
+    let state = {
+      user: null,
+      slots: [],
+      reservations: [],
+      logs: [],
+      liveChart: null
+    };
+
+    // Load initial structures from localStorage
+    function initDatabase() {
+      // Slots cache
+      if (!localStorage.getItem("nexus_slots")) {
+        localStorage.setItem("nexus_slots", JSON.stringify(defaultSlots));
+      }
+      state.slots = JSON.parse(localStorage.getItem("nexus_slots"));
+
+      // Reservations Cache
+      if (!localStorage.getItem("nexus_bookings")) {
+        localStorage.setItem("nexus_bookings", JSON.stringify([]));
+      }
+      state.reservations = JSON.parse(localStorage.getItem("nexus_bookings"));
+
+      // User session cache
+      const cachedSession = localStorage.getItem("nexus_session");
+      if (cachedSession) {
+        state.user = JSON.parse(cachedSession);
+        updateUserUI();
+      }
+
+      // Add default dummy logs
+      state.logs = [
+        { msg: "OBU Transceiver 5.9 GHz scanning frequency for empty RSU nodes...", type: "V2I", time: "15:20:10" },
+        { msg: "Connected to roadside RSU_CYBER_01. Dynamic bandwidth secure.", type: "I2V", time: "15:20:11" },
+        { msg: "AI Suggester engine pre-loading space recommendations.", type: "SYSTEM", time: "15:20:12" }
+      ];
+      renderActivityLogs();
+    }
+
+    // Save states helper
+    function saveSlots() {
+      localStorage.setItem("nexus_slots", JSON.stringify(state.slots));
+      updateDashboardStats();
+      filterSlotsGrid();
+      populateReservationSelect();
+    }
+
+    function saveReservations() {
+      localStorage.setItem("nexus_bookings", JSON.stringify(state.reservations));
+    }
+
+    // ----------------------------------------------------
+    // 2. ROUTING & INTERFACE NAVIGATION
+    // ----------------------------------------------------
+    function navigateTo(targetViewId) {
+      // Route protection guard
+      if (['dashboard', 'slots', 'reservation', 'admin', 'profile'].includes(targetViewId) && !state.user) {
+        showToast("Access Denied: Please authorize your transponder node.", "error");
+        targetViewId = 'login';
+      }
+
+      // Hide all pages
+      document.querySelectorAll('.view-pane').forEach(pane => {
+        pane.classList.add('hidden');
+      });
+
+      // Show targeted page
+      const targeted = document.getElementById('view-' + targetViewId);
+      if (targeted) {
+        targeted.classList.remove('hidden');
+      }
+
+      // Update sidebar nav active styling
+      document.querySelectorAll('.nav-item').forEach(item => {
+        if (item.getAttribute('data-route') === targetViewId) {
+          item.classList.remove('text-cyan-200/60');
+          item.classList.add('text-cyan-400', 'bg-cyan-500/10', 'border-l-2', 'border-cyan-400');
+        } else {
+          item.classList.add('text-cyan-200/60');
+          item.classList.remove('text-cyan-400', 'bg-cyan-500/10', 'border-l-2', 'border-cyan-400');
+        }
+      });
+
+      // Specific page setups
+      if (targetViewId === 'dashboard') {
+        renderOccupancyChart();
+        updateDashboardStats();
+        aiComputeSuggestedSlot();
+      } else if (targetViewId === 'slots') {
+        filterSlotsGrid();
+        document.getElementById('slotDrawerEmpty').classList.remove('hidden');
+        document.getElementById('slotDrawerContent').classList.add('hidden');
+      } else if (targetViewId === 'reservation') {
+        populateReservationSelect();
+        updateReservePrice();
+        renderActiveTicket();
+      } else if (targetViewId === 'simulation') {
+        initSimulation();
+      } else if (targetViewId === 'admin') {
+        renderAdminSlotsTable();
+        // Update database records visual count
+        document.getElementById('adminStatUsers').innerText = state.user ? "3" : "2";
+        document.getElementById('adminStatBookings').innerText = state.reservations.length.toString();
+      } else if (targetViewId === 'profile') {
+        renderProfile();
+      }
+
+      // Scroll to top
+      window.scrollTo(0, 0);
+    }
+
+    // ----------------------------------------------------
+    // 3. AUTHENTICATION CONTROLLER (MOCK CLIENT CONTROLS)
+    // ----------------------------------------------------
+    function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim();
+      const pass = document.getElementById('loginPassword').value;
+
+      // Check simple mock registry
+      let matchedUser = null;
+      if (email === 'admin@nexus.io' && pass === 'admin') {
+        matchedUser = { name: "Commander Admin", email: "admin@nexus.io", role: "ADMIN", avatar: "admin", rfid: "RFID-NEXUS-ADMIN", balance: 500 };
+      } else if (email === 'user@nexus.io' && pass === 'user') {
+        matchedUser = { name: "Dave Bowman", email: "user@nexus.io", role: "USER", avatar: "user", rfid: "RFID-NEXUS-8819", balance: 50 };
+      } else {
+        // Look up registered in localStorage
+        const customUsers = JSON.parse(localStorage.getItem("nexus_custom_users") || "[]");
+        matchedUser = customUsers.find(u => u.email === email && u.password === pass);
+      }
+
+      if (matchedUser) {
+        state.user = matchedUser;
+        localStorage.setItem("nexus_session", JSON.stringify(matchedUser));
+        updateUserUI();
+        showToast(`Secure Link Established: Welcome ${matchedUser.name}`, "success");
+        speakText(`Transponder connection secured. Welcome back operator ${matchedUser.name}.`);
+        navigateTo('dashboard');
+      } else {
+        showToast("Decryption Error: Invalid security credentials.", "error");
+      }
+    }
+
+    function quickLogin(type) {
+      if (type === 'admin') {
+        document.getElementById('loginEmail').value = 'admin@nexus.io';
+        document.getElementById('loginPassword').value = 'admin';
+      } else {
+        document.getElementById('loginEmail').value = 'user@nexus.io';
+        document.getElementById('loginPassword').value = 'user';
+      }
+      showToast("Preset details filled. Requesting establishment.", "info");
+    }
+
+    function handleSignup(e) {
+      e.preventDefault();
+      const name = document.getElementById('signupName').value;
+      const email = document.getElementById('signupEmail').value;
+      const rfid = document.getElementById('signupRFID').value || 'RFID-NEXUS-' + Math.floor(1000 + Math.random() * 9000);
+      const pass = document.getElementById('signupPassword').value;
+
+      const newUser = {
+        name,
+        email,
+        role: "USER",
+        rfid,
+        balance: 50,
+        password: pass,
+        avatar: name.replace(/\s+/g, '')
+      };
+
+      const customUsers = JSON.parse(localStorage.getItem("nexus_custom_users") || "[]");
+      if (customUsers.find(u => u.email === email)) {
+        showToast("Conflict: Transponder email already mapped.", "error");
+        return;
+      }
+
+      customUsers.push(newUser);
+      localStorage.setItem("nexus_custom_users", JSON.stringify(customUsers));
+
+      showToast("Synchronization Node complete. Please establish login connection.", "success");
+      navigateTo('login');
+    }
+
+    function handleForgot(e) {
+      e.preventDefault();
+      const email = document.getElementById('forgotEmail').value;
+      showToast(`Credentials recovery beacon broadcasted to: ${email}`, "info");
+    }
+
+    function logout() {
+      state.user = null;
+      localStorage.removeItem("nexus_session");
+      updateUserUI();
+      showToast("Secure connection dismantled.", "info");
+      navigateTo('landing');
+    }
+
+    function togglePasswordVisibility(fieldId) {
+      const inp = document.getElementById(fieldId);
+      if (inp.type === "password") {
+        inp.type = "text";
+      } else {
+        inp.type = "password";
+      }
+    }
+
+    function updateUserUI() {
+      const pHeader = document.getElementById('userProfileHeader');
+      const pBtn = document.getElementById('headerLoginBtn');
+      const pNavAdmin = document.getElementById('navAdmin');
+      const pNavProfile = document.getElementById('navProfile');
+
+      if (state.user) {
+        // Update header details
+        document.getElementById('headerUsername').innerText = state.user.name;
+        document.getElementById('headerUserRole').innerText = state.user.role;
+        document.getElementById('headerUserAvatar').src = `https://api.dicebear.com/7.x/bottts/svg?seed=${state.user.avatar}`;
+        
+        pHeader.classList.remove('hidden');
+        pHeader.classList.add('flex');
+        pBtn.classList.add('hidden');
+        pNavProfile.classList.remove('hidden');
+
+        if (state.user.role === 'ADMIN') {
+          pNavAdmin.classList.remove('hidden');
+        } else {
+          pNavAdmin.classList.add('hidden');
+        }
+      } else {
+        pHeader.classList.add('hidden');
+        pHeader.classList.remove('flex');
+        pBtn.classList.remove('hidden');
+        pNavAdmin.classList.add('hidden');
+        pNavProfile.classList.add('hidden');
+      }
+    }
+
+    // ----------------------------------------------------
+    // 4. CORE DASHBOARD & AI RECOM CONTROLLERS
+    // ----------------------------------------------------
+    function updateDashboardStats() {
+      const free = state.slots.filter(s => s.status === 'available').length;
+      const occupied = state.slots.filter(s => s.status === 'occupied').length;
+      const reserved = state.slots.filter(s => s.status === 'reserved').length;
+      const total = state.slots.length;
+
+      document.getElementById('statTotalSlots').innerText = total;
+      document.getElementById('statFreeSlots').innerText = free;
+      document.getElementById('statOccupiedSlots').innerText = occupied;
+      document.getElementById('statReservedSlots').innerText = reserved;
+
+      // Compute congestion percent
+      const congPercent = Math.round((occupied + reserved) / total * 100);
+      document.getElementById('gaugeText').innerText = congPercent + "%";
+      
+      const statusTextEl = document.getElementById('gaugeStatusText');
+      if (congPercent > 80) {
+        statusTextEl.innerText = "CRITICAL LIMIT";
+        statusTextEl.className = "text-red-400 font-semibold";
+      } else if (congPercent > 50) {
+        statusTextEl.innerText = "HEAVY FLOW";
+        statusTextEl.className = "text-yellow-400 font-semibold";
+      } else {
+        statusTextEl.innerText = "STEADY FLOW";
+        statusTextEl.className = "text-emerald-400 font-semibold";
+      }
+
+      // Update stroke dash array offset
+      // Max offset is 125 (0%) and 0 is 100%
+      const offset = 125 - (congPercent / 100 * 125);
+      document.getElementById('gaugeCircle').setAttribute('stroke-dashoffset', offset);
+    }
+
+    function aiComputeSuggestedSlot() {
+      // Find nearest empty slot in Zone A, then Zone B, then Zone C
+      const available = state.slots.filter(s => s.status === 'available');
+      const sugEl = document.getElementById('aiSuggestedSlot');
+      
+      if (available.length > 0) {
+        // Sort order A -> B -> C
+        available.sort((x, y) => x.id.localeCompare(y.id));
+        sugEl.innerText = `Slot ${available[0].id}`;
+        sugEl.className = "text-emerald-400 font-bold text-sm";
+      } else {
+        sugEl.innerText = "No bays available";
+        sugEl.className = "text-red-400 font-bold text-sm";
+      }
+    }
+
+    function renderOccupancyChart() {
+      const ctx = document.getElementById('occupancyChart').getContext('2d');
+      if (state.liveChart) {
+        state.liveChart.destroy();
+      }
+
+      // Count slot distributions by zones
+      const zones = ['Zone A', 'Zone B', 'Zone C'];
+      const occupiedByZone = [
+        state.slots.filter(s => s.zone === 'A' && s.status !== 'available').length,
+        state.slots.filter(s => s.zone === 'B' && s.status !== 'available').length,
+        state.slots.filter(s => s.zone === 'C' && s.status !== 'available').length
+      ];
+      const freeByZone = [
+        state.slots.filter(s => s.zone === 'A' && s.status === 'available').length,
+        state.slots.filter(s => s.zone === 'B' && s.status === 'available').length,
+        state.slots.filter(s => s.zone === 'C' && s.status === 'available').length
+      ];
+
+      state.liveChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: zones,
+          datasets: [
+            {
+              label: 'Occupied / Reserved',
+              data: occupiedByZone,
+              backgroundColor: 'rgba(168, 85, 247, 0.65)',
+              borderColor: 'rgba(168, 85, 247, 1)',
+              borderWidth: 1.5
+            },
+            {
+              label: 'Available Slots',
+              data: freeByZone,
+              backgroundColor: 'rgba(6, 182, 212, 0.45)',
+              borderColor: 'rgba(6, 182, 212, 1)',
+              borderWidth: 1.5
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              beginAtZero: true,
+              grid: { color: 'rgba(255, 255, 255, 0.05)' },
+              ticks: { color: '#94a3b8', font: { family: 'Space Grotesk' } }
+            },
+            x: {
+              grid: { color: 'rgba(255, 255, 255, 0.02)' },
+              ticks: { color: '#94a3b8', font: { family: 'Space Grotesk' } }
+            }
+          },
+          plugins: {
+            legend: {
+              labels: { color: '#cbd5e1', font: { family: 'Space Grotesk', size: 11 } }
+            }
+          }
+        }
+      });
+    }
+
+    function addLogToDashboard(message, type = "SYSTEM") {
+      const now = new Date();
+      const timeStr = now.toTimeString().split(' ')[0];
+      
+      // Update global logs array
+      state.logs.unshift({ msg: message, type, time: timeStr });
+      if (state.logs.length > 30) state.logs.pop();
+
+      renderActivityLogs();
+    }
+
+    function renderActivityLogs() {
+      const logFeed = document.getElementById('liveActivityLog');
+      if (!logFeed) return;
+
+      logFeed.innerHTML = state.logs.map(log => {
+        let typeColor = 'text-cyan-400';
+        if (log.type === 'V2V') typeColor = 'text-purple-400';
+        if (log.type === 'I2V') typeColor = 'text-blue-400';
+        if (log.type === 'EMERGENCY') typeColor = 'text-red-500 font-bold';
+
+        return `
+          <div class="p-2 rounded bg-slate-950/50 border border-slate-900/60 flex items-center justify-between">
+            <div>
+              <span class="${typeColor}">[${log.type}]</span> ${log.msg}
+            </div>
+            <span class="text-slate-500 text-[10px] shrink-0 font-mono">${log.time}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ----------------------------------------------------
+    // 5. SMART SLOTS GRID & TELEMETRY
+    // ----------------------------------------------------
+    function filterSlotsGrid() {
+      const zVal = document.getElementById('filterZone').value;
+      const tVal = document.getElementById('filterType').value;
+      const gridContainer = document.getElementById('parkingSlotsGrid');
+
+      let filtered = state.slots;
+      if (zVal !== 'all') filtered = filtered.filter(s => s.zone === zVal);
+      if (tVal !== 'all') filtered = filtered.filter(s => s.type === tVal);
+
+      gridContainer.innerHTML = filtered.map(slot => {
+        let statusColor = "border-emerald-500/35 bg-emerald-950/20 text-emerald-400 hover:border-emerald-400";
+        let statusBadge = `<span class="px-2 py-0.5 rounded bg-emerald-500/10 text-[9px] font-bold">FREE</span>`;
+
+        if (slot.status === 'occupied') {
+          statusColor = "border-red-500/35 bg-red-950/20 text-red-400 hover:border-red-400";
+          statusBadge = `<span class="px-2 py-0.5 rounded bg-red-500/10 text-[9px] font-bold">OCCUPIED</span>`;
+        } else if (slot.status === 'reserved') {
+          statusColor = "border-yellow-500/35 bg-yellow-950/20 text-yellow-400 hover:border-yellow-400 animate-pulse";
+          statusBadge = `<span class="px-2 py-0.5 rounded bg-yellow-500/10 text-[9px] font-bold">RESERVED</span>`;
+        }
+
+        let typeIcon = `<i data-lucide="car" class="w-4 h-4"></i>`;
+        if (slot.type === 'EV') typeIcon = `<i data-lucide="zap" class="w-4 h-4 text-purple-400"></i>`;
+        if (slot.type === 'Disabled') typeIcon = `<i data-lucide="accessibility" class="w-4 h-4 text-cyan-400"></i>`;
+
+        return `
+          <div onclick="inspectSlot('${slot.id}')" class="glass-panel p-4 rounded-xl cursor-pointer transition-all border flex flex-col justify-between gap-3 text-left ${statusColor}">
+            <div class="flex justify-between items-center">
+              <span class="font-display font-black text-lg">${slot.id}</span>
+              ${typeIcon}
+            </div>
+            <div class="flex justify-between items-end font-mono">
+              <span class="text-[9px] text-slate-400 uppercase tracking-widest">${slot.type}</span>
+              ${statusBadge}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Refresh lucide icons
+      lucide.createIcons();
+    }
+
+    function inspectSlot(slotId) {
+      const slot = state.slots.find(s => s.id === slotId);
+      if (!slot) return;
+
+      document.getElementById('slotDrawerEmpty').classList.add('hidden');
+      const drawer = document.getElementById('slotDrawerContent');
+      drawer.classList.remove('hidden');
+
+      // Populating UI fields
+      document.getElementById('drawerBayCode').innerText = slot.id;
+      document.getElementById('drawerBayType').innerText = slot.type;
+      
+      const statEl = document.getElementById('drawerBayStatus');
+      statEl.innerText = slot.status.toUpperCase();
+      if (slot.status === 'available') statEl.className = "text-emerald-400 font-bold";
+      else if (slot.status === 'occupied') statEl.className = "text-red-400 font-bold";
+      else statEl.className = "text-yellow-400 font-bold animate-pulse";
+
+      document.getElementById('drawerBayOBU').innerText = slot.vehicle ? `OBU-${slot.vehicle.replace(/-/g, '')}` : "N/A (DISCONNECTED)";
+      document.getElementById('drawerBaySignal').innerText = slot.vehicle ? `${Math.floor(75 + Math.random() * 20)} dBm (STRONG)` : "N/A";
+      document.getElementById('drawerBayRate').innerText = slot.type === 'EV' ? "$6.00/hr" : "$4.00/hr";
+
+      // Configure reservation trigger action button
+      const rsvBtn = document.getElementById('drawerReserveBtn');
+      if (slot.status === 'available') {
+        rsvBtn.classList.remove('hidden');
+        rsvBtn.onclick = function() {
+          navigateTo('reservation');
+          document.getElementById('reserveSlotSelect').value = slot.id;
+        };
+      } else {
+        rsvBtn.classList.add('hidden');
+      }
+    }
+
+    // ----------------------------------------------------
+    // 6. RESERVATION PLATFORM CONTROLLERS
+    // ----------------------------------------------------
+    function populateReservationSelect() {
+      const sel = document.getElementById('reserveSlotSelect');
+      const available = state.slots.filter(s => s.status === 'available');
+
+      if (available.length > 0) {
+        sel.innerHTML = available.map(s => {
+          return `<option value="${s.id}">Slot ${s.id} (${s.type} Bay)</option>`;
+        }).join('');
+      } else {
+        sel.innerHTML = `<option value="">No spots available</option>`;
+      }
+    }
+
+    function updateReservePrice() {
+      const dur = parseInt(document.getElementById('reserveDuration').value);
+      document.getElementById('reserveDurationLabel').innerText = `${dur} hrs`;
+
+      const selId = document.getElementById('reserveSlotSelect').value;
+      const slot = state.slots.find(s => s.id === selId);
+      const rate = (slot && slot.type === 'EV') ? 6.00 : 4.00;
+
+      const total = dur * rate;
+      document.getElementById('reserveEstimatedCost').innerText = `$${total.toFixed(2)}`;
+    }
+
+    function handleReservation(e) {
+      e.preventDefault();
+      const slotId = document.getElementById('reserveSlotSelect').value;
+      const vType = document.getElementById('reserveVehicleType').value;
+      const plate = document.getElementById('reservePlate').value;
+      const duration = document.getElementById('reserveDuration').value;
+
+      if (!slotId) {
+        showToast("Error: No empty slots selected.", "error");
+        return;
+      }
+
+      // Check balance check
+      const durHrs = parseInt(duration);
+      const rate = slotId.includes('B') ? 6.00 : 4.00; // Zone B contains EV mostly
+      const total = durHrs * rate;
+
+      if (state.user.balance < total) {
+        showToast("Insufficient transponder balance. Recharge wallet.", "error");
+        navigateTo('profile');
+        return;
+      }
+
+      // Process reservation locally
+      state.user.balance -= total;
+      localStorage.setItem("nexus_session", JSON.stringify(state.user));
+
+      // Mark slot as reserved
+      const slot = state.slots.find(s => s.id === slotId);
+      slot.status = 'reserved';
+      slot.vehicle = plate;
+      saveSlots();
+
+      // Create booking log record
+      const tktHash = 'TKT-' + Math.floor(1000 + Math.random() * 9000);
+      const newBooking = {
+        id: tktHash,
+        userId: state.user.email,
+        slotId,
+        vehicleType: vType,
+        licensePlate: plate,
+        duration: duration + ' hrs',
+        status: "active",
+        timestamp: new Date().toLocaleTimeString()
+      };
+
+      state.reservations.unshift(newBooking);
+      saveReservations();
+
+      showToast("V2I Handshake Success: Booking secure.", "success");
+      speakText(`Reservation complete. Parking slot ${slotId} is reserved for vehicle plate ${plate}.`);
+
+      // Add live feed telemetry
+      addLogToDashboard(`OBU_${plate.replace(/-/g, '')} mapped to RSU slot ${slotId}.`, "V2I");
+
+      // Reset Form fields
+      document.getElementById('reservePlate').value = '';
+      
+      // Update UI ticket view
+      renderActiveTicket();
+    }
+
+    function renderActiveTicket() {
+      const active = state.reservations.find(r => r.userId === state.user.email && r.status === 'active');
+      const ticketEmpty = document.getElementById('ticketEmpty');
+      const ticketLayout = document.getElementById('ticketLayout');
+
+      if (active) {
+        ticketEmpty.classList.add('hidden');
+        ticketLayout.classList.remove('hidden');
+
+        document.getElementById('ticketIdDisplay').innerText = active.id;
+        document.getElementById('ticketSlotDisplay').innerText = active.slotId;
+        document.getElementById('ticketPlateDisplay').innerText = active.licensePlate;
+        document.getElementById('ticketDurationDisplay').innerText = active.duration;
+
+        // Draw dynamic QR Code representation
+        drawQRCode(active.id + '|' + active.slotId);
+      } else {
+        ticketEmpty.classList.remove('hidden');
+        ticketLayout.classList.add('hidden');
+      }
+    }
+
+    function drawQRCode(data) {
+      const canvas = document.getElementById('ticketQR');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Generate a mock futuristic styled QR grid
+      ctx.fillStyle = '#05070f';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Draw anchor squares (standard QR corners)
+      ctx.fillStyle = '#06b6d4';
+      // Top-Left
+      ctx.fillRect(10, 10, 30, 30);
+      ctx.fillStyle = '#05070f';
+      ctx.fillRect(15, 15, 20, 20);
+      ctx.fillStyle = '#06b6d4';
+      ctx.fillRect(20, 20, 10, 10);
+
+      // Top-Right
+      ctx.fillRect(90, 10, 30, 30);
+      ctx.fillStyle = '#05070f';
+      ctx.fillRect(95, 15, 20, 20);
+      ctx.fillStyle = '#06b6d4';
+      ctx.fillRect(100, 20, 10, 10);
+
+      // Bottom-Left
+      ctx.fillRect(10, 90, 30, 30);
+      ctx.fillStyle = '#05070f';
+      ctx.fillRect(15, 95, 20, 20);
+      ctx.fillStyle = '#06b6d4';
+      ctx.fillRect(20, 100, 10, 10);
+
+      // Random matrix points to simulate dynamic hashed payload data
+      ctx.fillStyle = '#06b6d4';
+      for (let x = 45; x < 85; x += 6) {
+        for (let y = 10; y < 120; y += 6) {
+          if (Math.random() > 0.4) ctx.fillRect(x, y, 4, 4);
+        }
+      }
+      for (let x = 10; x < 45; x += 6) {
+        for (let y = 45; y < 85; y += 6) {
+          if (Math.random() > 0.45) ctx.fillRect(x, y, 4, 4);
+        }
+      }
+      for (let x = 85; x < 120; x += 6) {
+        for (let y = 45; y < 120; y += 6) {
+          if (Math.random() > 0.45) ctx.fillRect(x, y, 4, 4);
+        }
+      }
+    }
+
+    function toggleHistoryModal(show) {
+      const modal = document.getElementById('historyModal');
+      if (show) {
+        modal.classList.remove('hidden');
+        renderHistoryList();
+      } else {
+        modal.classList.add('hidden');
+      }
+    }
+
+    function renderHistoryList() {
+      const body = document.getElementById('historyTableBody');
+      const userBookings = state.reservations.filter(r => r.userId === state.user.email);
+
+      if (userBookings.length > 0) {
+        body.innerHTML = userBookings.map(bk => {
+          let badge = `<span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 font-bold text-[9px]">ACTIVE</span>`;
+          if (bk.status === 'completed') badge = `<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-400 text-[9px]">RELEASED</span>`;
+          
+          let actionBtn = bk.status === 'active' 
+            ? `<button onclick="releaseBooking('${bk.id}')" class="px-2.5 py-1 rounded bg-red-950/20 border border-red-500/30 text-red-400 hover:bg-red-500/10">Release</button>`
+            : `<span class="text-slate-500">-</span>`;
+
+          return `
+            <tr class="border-b border-slate-900 py-2">
+              <td class="py-2.5 text-cyan-400">${bk.id}</td>
+              <td class="font-bold text-slate-100">${bk.slotId}</td>
+              <td>${bk.licensePlate}</td>
+              <td>${bk.duration}</td>
+              <td>${badge}</td>
+              <td class="text-right">${actionBtn}</td>
+            </tr>
+          `;
+        }).join('');
+      } else {
+        body.innerHTML = `<tr><td colspan="6" class="text-center py-10 text-slate-500">No transactions recorded.</td></tr>`;
+      }
+    }
+
+    function releaseBooking(bookingId) {
+      const bk = state.reservations.find(r => r.id === bookingId);
+      if (!bk) return;
+
+      bk.status = 'completed';
+      saveReservations();
+
+      // Free corresponding slot
+      const slot = state.slots.find(s => s.id === bk.slotId);
+      if (slot) {
+        slot.status = 'available';
+        slot.vehicle = null;
+        saveSlots();
+      }
+
+      showToast("Space released. Transponder channel disengaged.", "success");
+      addLogToDashboard(`OBU_${bk.licensePlate.replace(/-/g, '')} disconnected from RSU bay ${bk.slotId}.`, "SYSTEM");
+      
+      renderActiveTicket();
+      renderHistoryList();
+    }
+
+    // ----------------------------------------------------
+    // 7. VANET SIMULATOR & VEHICLES ANIMATIONS
+    // ----------------------------------------------------
+    let simState = {
+      canvas: null,
+      ctx: null,
+      vehicles: [],
+      rsus: [
+        { id: "RSU_NORTH", x: 420, y: 140, pulseRadius: 0, status: "idle" },
+        { id: "RSU_SOUTH", x: 280, y: 320, pulseRadius: 0, status: "idle" }
+      ],
+      spawnTimer: 0,
+      spawnRate: 60, // frames
+      rsuRange: 120, // pixels
+      packetLoss: 0,
+      active: false
+    };
+
+    function initSimulation() {
+      simState.canvas = document.getElementById('vanetCanvas');
+      simState.ctx = simState.canvas.getContext('2d');
+      simState.vehicles = [];
+      simState.active = true;
+
+      // Adjust canvas resolution dynamically based on parent container size
+      const box = simState.canvas.parentElement.getBoundingClientRect();
+      simState.canvas.width = box.width;
+      simState.canvas.height = 480;
+
+      // Spawn initial nodes
+      spawnSimVehicle();
+      spawnSimVehicle();
+
+      animateSimulation();
+    }
+
+    function spawnSimVehicle(isEmergency = false) {
+      // Vehicle starts from left edge, routes towards parking node, sends packet, then parks
+      const idCode = 'OBU_' + Math.floor(1000 + Math.random() * 9000);
+      const isEv = !isEmergency && Math.random() > 0.6;
+      
+      const newCar = {
+        id: idCode,
+        x: -40,
+        y: isEmergency ? 260 : (Math.random() > 0.5 ? 120 : 220),
+        speed: isEmergency ? 4.5 : (2.5 + Math.random() * 1.5),
+        color: isEmergency ? '#ef4444' : (isEv ? '#a855f7' : '#06b6d4'),
+        type: isEmergency ? 'EMERGENCY' : (isEv ? 'EV' : 'STANDARD'),
+        state: 'searching', // searching, connecting, parking, finished
+        rsuMessageSent: false,
+        pingTimer: 0,
+        signalStrength: 0,
+        associatedRsu: null
+      };
+
+      simState.vehicles.push(newCar);
+      addSimConsoleLog(`Spawning node ${newCar.id} [${newCar.type}] on highway segment.`);
+    }
+
+    function injectEmergencyVehicle() {
+      spawnSimVehicle(true);
+      showToast("Emergency beacon alert broadcasted. Activating priority lanes.", "error");
+      speakText("Warning. Emergency responder vehicle approaching. Priority slot assignment active.");
+      addLogToDashboard("Emergency preemption command broadcasted (V2V priority).", "EMERGENCY");
+    }
+
+    function updateSimControls() {
+      const dens = parseInt(document.getElementById('spawnDensitySlider').value);
+      document.getElementById('spawnDensityLabel').innerText = dens + "%";
+      // spawn density slider sets frames between spawns (lower is faster spawns)
+      simState.spawnRate = Math.round(150 - (dens / 100 * 120));
+
+      const rangeVal = parseInt(document.getElementById('simRangeSlider').value);
+      document.getElementById('simRangeLabel').innerText = rangeVal + "m";
+      simState.rsuRange = rangeVal;
+
+      const loss = parseInt(document.getElementById('simLossSlider').value);
+      document.getElementById('simLossLabel').innerText = loss + "%";
+      simState.packetLoss = loss;
+    }
+
+    function animateSimulation() {
+      if (!simState.active || document.getElementById('view-simulation').classList.contains('hidden')) {
+        simState.active = false;
+        return;
+      }
+
+      const ctx = simState.ctx;
+      const w = simState.canvas.width;
+      const h = simState.canvas.height;
+
+      // 1. Clear background
+      ctx.fillStyle = '#05070e';
+      ctx.fillRect(0, 0, w, h);
+
+      // Draw Grid Overlay
+      ctx.strokeStyle = 'rgba(6, 182, 212, 0.03)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < w; x += 40) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h);
+        ctx.stroke();
+      }
+      for (let y = 0; y < h; y += 40) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+
+      // 2. Draw road infrastructure pathways
+      ctx.fillStyle = '#0f172a';
+      // Highway horizontal road
+      ctx.fillRect(0, 100, w, 160);
+      // Local lane vertical road
+      ctx.fillRect(250, 260, 120, h - 260);
+
+      // Road markings (dashed white separators)
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+      ctx.setLineDash([15, 15]);
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, 180);
+      ctx.lineTo(w, 180);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Draw Parking Facility Boundary
+      ctx.strokeStyle = 'rgba(6, 182, 212, 0.15)';
+      ctx.lineWidth = 2;
+      ctx.fillStyle = 'rgba(11, 16, 32, 0.55)';
+      // Draw rectangular parking zone top right
+      ctx.fillRect(w - 240, 20, 220, 180);
+      ctx.strokeRect(w - 240, 20, 220, 180);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '9px monospace';
+      ctx.fillText("FACILITY ZONE ALPHA (RSU_NORTH)", w - 230, 35);
+
+      // 3. Draw RSUs
+      simState.rsus.forEach(rsu => {
+        // Adjust coordinates depending on canvas size width dynamically
+        if (rsu.id === "RSU_NORTH") rsu.x = w - 130;
+
+        // Draw antenna pole
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.5)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(rsu.x, rsu.y);
+        ctx.lineTo(rsu.x, rsu.y + 40);
+        ctx.stroke();
+
+        // RSU pulsing transmission waves
+        rsu.pulseRadius += 1.5;
+        if (rsu.pulseRadius > simState.rsuRange) rsu.pulseRadius = 0;
+        
+        ctx.strokeStyle = `rgba(6, 182, 212, ${1 - (rsu.pulseRadius / simState.rsuRange)})`;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(rsu.x, rsu.y, rsu.pulseRadius, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Antenna node top bulb
+        ctx.fillStyle = rsu.status === 'transmitting' ? '#ef4444' : '#06b6d4';
+        ctx.beginPath();
+        ctx.arc(rsu.x, rsu.y, 8, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Label
+        ctx.fillStyle = '#06b6d4';
+        ctx.font = '8px monospace';
+        ctx.fillText(rsu.id, rsu.x - 24, rsu.y - 12);
+      });
+
+      // 4. Update and Draw vehicles
+      simState.vehicles.forEach((car, index) => {
+        // Move car
+        if (car.state !== 'parked') {
+          car.x += car.speed;
+        }
+
+        // Connect to nearest RSU if within radius range
+        simState.rsus.forEach(rsu => {
+          const dist = Math.hypot(car.x - rsu.x, car.y - rsu.y);
+          if (dist < simState.rsuRange && !car.rsuMessageSent) {
+            car.state = 'connecting';
+            car.associatedRsu = rsu.id;
+            
+            // Draw connection routing wireless lines (V2I handshake packet visual)
+            ctx.strokeStyle = 'rgba(168, 85, 247, 0.6)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(car.x, car.y);
+            ctx.lineTo(rsu.x, rsu.y);
+            ctx.stroke();
+
+            car.pingTimer++;
+            if (car.pingTimer > 30) { // handshake simulation completes
+              car.rsuMessageSent = true;
+              
+              // Simulate random packet drop rate
+              const dropRoll = Math.random() * 100;
+              if (dropRoll < simState.packetLoss) {
+                addSimConsoleLog(`[LOSS WARNING] Packet from ${car.id} to ${rsu.id} dropped. Re-transmitting...`, "error");
+                car.pingTimer = 0; // restart
+                car.rsuMessageSent = false;
+                return;
+              }
+
+              rsu.status = 'transmitting';
+              setTimeout(() => { rsu.status = 'idle'; }, 500);
+
+              // Process booking or occupancy trigger
+              allocateSimSlot(car);
+            }
+          }
+        });
+
+        // If car exited screen, delete it
+        if (car.x > w + 50) {
+          simState.vehicles.splice(index, 1);
+          return;
+        }
+
+        // Draw Car body
+        ctx.fillStyle = car.color;
+        ctx.fillRect(car.x - 18, car.y - 10, 36, 20);
+
+        // Glass shield
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+        ctx.fillRect(car.x + 4, car.y - 7, 8, 14);
+
+        // Wheels
+        ctx.fillStyle = '#000';
+        ctx.fillRect(car.x - 14, car.y - 12, 8, 3);
+        ctx.fillRect(car.x + 6, car.y - 12, 8, 3);
+        ctx.fillRect(car.x - 14, car.y + 9, 8, 3);
+        ctx.fillRect(car.x + 6, car.y + 9, 8, 3);
+
+        // Emergency flashing lights
+        if (car.type === 'EMERGENCY') {
+          ctx.fillStyle = (Math.floor(Date.now() / 150) % 2 === 0) ? '#ff0000' : '#0000ff';
+          ctx.beginPath();
+          ctx.arc(car.x, car.y, 4, 0, Math.PI*2);
+          ctx.fill();
+        }
+
+        // Draw callsign above body
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '8px monospace';
+        ctx.fillText(car.id, car.x - 20, car.y - 16);
+      });
+
+      // 5. Spawn new cars at random rate
+      simState.spawnTimer++;
+      if (simState.spawnTimer > simState.spawnRate) {
+        simState.spawnTimer = 0;
+        spawnSimVehicle();
+      }
+
+      requestAnimationFrame(animateSimulation);
+    }
+
+    function allocateSimSlot(car) {
+      // Find empty slot and make it occupied
+      const avail = state.slots.filter(s => s.status === 'available');
+      
+      if (avail.length > 0) {
+        let selected = avail[0];
+
+        // If emergency vehicle, select the nearest possible
+        if (car.type === 'EMERGENCY') {
+          // Preemptively force reserve the first slot regardless
+          selected = state.slots[0]; // slot A-1
+          addSimConsoleLog(`[EMERGENCY OVERRIDE] Space ${selected.id} allocated for emergency responder unit.`, "emergency");
+          selected.status = 'occupied';
+          selected.vehicle = "AMBULANCE-1";
+          saveSlots();
+          addLogToDashboard(`Emergency vehicle preempted slot ${selected.id}.`, "EMERGENCY");
+          return;
+        }
+
+        // EV search
+        if (car.type === 'EV') {
+          const evBay = avail.find(s => s.type === 'EV');
+          if (evBay) selected = evBay;
+        }
+
+        selected.status = 'occupied';
+        selected.vehicle = car.id.replace('OBU_', '');
+        saveSlots();
+
+        addSimConsoleLog(`[ALLOCATED] ${car.id} secure packet handshake with ${car.associatedRsu}. Assigned Bay: ${selected.id}.`);
+        addLogToDashboard(`${car.id} allocated slot ${selected.id} via V2I routing.`, "I2V");
+      } else {
+        addSimConsoleLog(`[REJECTED] ${car.id} -> No available spaces in range. Dynamic re-routing initiated.`, "warning");
+      }
+    }
+
+    function addSimConsoleLog(text, level = "info") {
+      const shell = document.getElementById('simConsoleLogs');
+      if (!shell) return;
+
+      const time = new Date().toLocaleTimeString();
+      let colorClass = 'text-cyan-300';
+      if (level === 'warning') colorClass = 'text-yellow-400';
+      if (level === 'error') colorClass = 'text-red-500 font-bold';
+      if (level === 'emergency') colorClass = 'text-red-400 animate-pulse font-black';
+
+      shell.innerHTML += `<div><span class="text-slate-500">[${time}]</span> <span class="${colorClass}">${text}</span></div>`;
+      shell.scrollTop = shell.scrollHeight;
+    }
+
+    function clearConsoleLog() {
+      document.getElementById('simConsoleLogs').innerHTML = `<div><span class="text-slate-500">[SYSTEM]</span> Telemetry shell buffer cleared.</div>`;
+    }
+
+    // ----------------------------------------------------
+    // 8. ADMIN DASHBOARD CONTROLLERS
+    // ----------------------------------------------------
+    function renderAdminSlotsTable() {
+      const tbody = document.getElementById('adminSlotsTable');
+      
+      tbody.innerHTML = state.slots.map(s => {
+        let statusBadge = `<span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 font-bold text-[9px]">AVAILABLE</span>`;
+        if (s.status === 'occupied') statusBadge = `<span class="px-2 py-0.5 rounded bg-red-500/10 text-red-400 font-bold text-[9px]">OCCUPIED</span>`;
+        if (s.status === 'reserved') statusBadge = `<span class="px-2 py-0.5 rounded bg-yellow-500/10 text-yellow-400 font-bold text-[9px]">RESERVED</span>`;
+
+        return `
+          <tr class="border-b border-slate-900 py-3">
+            <td class="py-3 font-bold text-slate-100">${s.id}</td>
+            <td>${s.type}</td>
+            <td class="text-cyan-400 font-bold">${s.type === 'EV' ? '$6.00/hr' : '$4.00/hr'}</td>
+            <td>${statusBadge}</td>
+            <td class="text-slate-500">${s.sensorId}</td>
+            <td class="text-right flex justify-end gap-1.5 py-3">
+              <button onclick="toggleSlotAdminStatus('${s.id}', 'available')" class="px-2 py-0.5 rounded bg-emerald-950/20 border border-emerald-500/30 text-emerald-400 text-[10px] hover:bg-emerald-500/10">Free</button>
+              <button onclick="toggleSlotAdminStatus('${s.id}', 'occupied')" class="px-2 py-0.5 rounded bg-red-950/20 border border-red-500/30 text-red-400 text-[10px] hover:bg-red-500/10">Occupy</button>
+              <button onclick="toggleSlotAdminStatus('${s.id}', 'reserved')" class="px-2 py-0.5 rounded bg-yellow-950/20 border border-yellow-500/30 text-yellow-400 text-[10px] hover:bg-yellow-500/10">Reserve</button>
+              <button onclick="removeSlotAdmin('${s.id}')" class="px-2 py-0.5 rounded bg-red-600/15 border border-red-600/30 text-red-500 text-[10px] hover:bg-red-600/30">Delete</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function toggleSlotAdminStatus(slotId, newStatus) {
+      const slot = state.slots.find(s => s.id === slotId);
+      if (!slot) return;
+
+      slot.status = newStatus;
+      if (newStatus === 'available') {
+        slot.vehicle = null;
+      } else if (!slot.vehicle) {
+        slot.vehicle = "ADMIN_MOCK_OBU";
+      }
+
+      saveSlots();
+      renderAdminSlotsTable();
+      showToast(`Slot ${slotId} state updated to: ${newStatus}`, "info");
+      addLogToDashboard(`Admin force-updated slot ${slotId} state to: ${newStatus.toUpperCase()}`, "SYSTEM");
+    }
+
+    function removeSlotAdmin(slotId) {
+      state.slots = state.slots.filter(s => s.id !== slotId);
+      saveSlots();
+      renderAdminSlotsTable();
+      showToast(`Slot ${slotId} dismantled from RSU infrastructure grid.`, "info");
+    }
+
+    function openAddSlotModal() {
+      toggleAddSlotModal(true);
+    }
+
+    function toggleAddSlotModal(show) {
+      const modal = document.getElementById('addSlotModal');
+      if (show) {
+        modal.classList.remove('hidden');
+      } else {
+        modal.classList.add('hidden');
+      }
+    }
+
+    function handleAddSlot(e) {
+      e.preventDefault();
+      const id = document.getElementById('addSlotId').value.trim().toUpperCase();
+      const zone = document.getElementById('addSlotZone').value;
+      const type = document.getElementById('addSlotType').value;
+
+      if (state.slots.find(s => s.id === id)) {
+        showToast("Slot Code ID conflict. Choose unique signifier.", "error");
+        return;
+      }
+
+      const newSlot = {
+        id,
+        zone,
+        type,
+        status: "available",
+        vehicle: null,
+        sensorId: 'S-' + zone + Math.floor(10 + Math.random() * 89),
+        rsuId: zone === 'A' ? 'RSU_NORTH' : 'RSU_SOUTH'
+      };
+
+      state.slots.push(newSlot);
+      saveSlots();
+      renderAdminSlotsTable();
+      toggleAddSlotModal(false);
+      showToast(`Smart Slot ${id} synchronized.`, "success");
+      addLogToDashboard(`Smart Slot ${id} initialized on RSU Grid.`, "SYSTEM");
+      
+      // Reset Form fields
+      document.getElementById('addSlotId').value = '';
+    }
+
+    // ----------------------------------------------------
+    // 9. PROFILE & CONTACT UTILITIES
+    // ----------------------------------------------------
+    function renderProfile() {
+      if (!state.user) return;
+      document.getElementById('profileUsername').innerText = state.user.name;
+      document.getElementById('profileEmail').innerText = state.user.email;
+      document.getElementById('profileRFID').innerText = state.user.rfid;
+      document.getElementById('profileBalance').innerText = `$${state.user.balance.toFixed(2)}`;
+      document.getElementById('profileAvatar').src = `https://api.dicebear.com/7.x/bottts/svg?seed=${state.user.avatar}`;
+      document.getElementById('profileRoleBadge').innerText = `${state.user.role} TRANSPONDER`;
+    }
+
+    function rechargeProfileBalance() {
+      if (!state.user) return;
+      state.user.balance += 20;
+      localStorage.setItem("nexus_session", JSON.stringify(state.user));
+      renderProfile();
+      showToast("Wallet transponder funded: +$20.00", "success");
+      speakText("Wallet successfully recharged. Balance updated.");
+    }
+
+    function handleContact(e) {
+      e.preventDefault();
+      showToast("Transmission feedback packet successfully buffered.", "success");
+      document.getElementById('contactName').value = '';
+      document.getElementById('contactEmail').value = '';
+      document.getElementById('contactMessage').value = '';
+    }
+
+    // ----------------------------------------------------
+    // 10. FLOATING CHATBOT SUPPORT
+    // ----------------------------------------------------
+    function toggleChatbot() {
+      const w = document.getElementById('chatbotWindow');
+      w.classList.toggle('hidden');
+    }
+
+    function handleChatbotSend(e) {
+      e.preventDefault();
+      const inp = document.getElementById('chatbotInput');
+      const text = inp.value.trim();
+      if (!text) return;
+
+      const chatBody = document.getElementById('chatbotMessages');
+      
+      // User message append
+      chatBody.innerHTML += `<div class="p-2 rounded bg-slate-950 border border-slate-900 text-right"><span class="text-[10px] text-purple-400 block mb-0.5">YOU:</span> ${text}</div>`;
+      inp.value = '';
+
+      // AI response helper
+      setTimeout(() => {
+        let reply = "I'm parsing your telemetry data. I suggest using the VANET Simulator to see live V2I routing packet movements.";
+        const lowText = text.toLowerCase();
+        
+        if (lowText.includes('obu') || lowText.includes('on board')) {
+          reply = "On-Board Units (OBU) are transceiver components mounted inside vehicles. They broadcast vehicle parameters like position, speed, and parking requirements to Roadside Units.";
+        } else if (lowText.includes('rsu') || lowText.includes('roadside')) {
+          reply = "Roadside Units (RSU) are localized edge computational systems placed along streets or structures. They listen to OBU broadcasts and guide cars to available parking bays.";
+        } else if (lowText.includes('suggest') || lowText.includes('slot') || lowText.includes('parking')) {
+          const avail = state.slots.filter(s => s.status === 'available');
+          if (avail.length > 0) {
+            reply = `I recommend Slot ${avail[0].id} in Zone ${avail[0].zone}. It is currently free and closest to the north entrance.`;
+          } else {
+            reply = "Warning: All parking bays are fully occupied right now. I advise routing to adjacent node centers.";
+          }
+        } else if (lowText.includes('emergency') || lowText.includes('priority')) {
+          reply = "Emergency preemption overrides slots queue dynamically. When an emergency vehicle is detected, cars clear paths (V2V routing) and the system locks the nearest space.";
+        }
+
+        chatBody.innerHTML += `<div class="p-2 rounded bg-cyan-950/20 border-l-2 border-cyan-500"><span class="text-[10px] text-cyan-400 block mb-0.5">AI ASSISTANT:</span> ${reply}</div>`;
+        chatBody.scrollTop = chatBody.scrollHeight;
+        
+        speakText(reply.substring(0, 80)); // Speak first sentence
+      }, 700);
+    }
+
+    // ----------------------------------------------------
+    // 11. VOICE SPEECH SYNTHESIS & NOTIFICATIONS
+    // ----------------------------------------------------
+    function speakText(text) {
+      if ('speechSynthesis' in window) {
+        const speech = new SpeechSynthesisUtterance(text);
+        speech.volume = 0.85;
+        speech.rate = 1.05;
+        speech.pitch = 0.9;
+        // Select a premium sounding voice if available
+        const voices = window.speechSynthesis.getVoices();
+        const cyberVoice = voices.find(v => v.name.includes('Google') || v.name.includes('Natural'));
+        if (cyberVoice) speech.voice = cyberVoice;
+        
+        window.speechSynthesis.speak(speech);
+      }
+    }
+
+    function triggerVoiceAssistant() {
+      const freeCount = state.slots.filter(s => s.status === 'available').length;
+      const speech = `Attention Operator. RSU grids are active. There are currently ${freeCount} vacant space allocators. Security latency is steady.`;
+      speakText(speech);
+      showToast("Voice assistant reporting live diagnostics.", "info");
+    }
+
+    function toggleNotifications() {
+      const dropdown = document.getElementById('notifDropdown');
+      dropdown.classList.toggle('hidden');
+    }
+
+    function clearNotifications(e) {
+      e.stopPropagation();
+      document.getElementById('notifList').innerHTML = `<div class="text-center py-6 text-slate-500 italic">No warnings active.</div>`;
+      document.getElementById('notifBadge').classList.add('hidden');
+      showToast("System warnings cleared.", "info");
+    }
+
+    function showToast(message, type = "info") {
+      const cont = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      
+      let typeStyles = "bg-slate-950 border-cyan-500/40 text-cyan-200 border-l-4 border-l-cyan-500";
+      if (type === 'success') typeStyles = "bg-slate-950 border-emerald-500/40 text-emerald-200 border-l-4 border-l-emerald-500";
+      if (type === 'error') typeStyles = "bg-slate-950 border-red-500/40 text-red-200 border-l-4 border-l-red-500";
+
+      toast.className = `p-3.5 rounded-xl border backdrop-blur-md shadow-2xl font-mono text-xs animate-fade-in flex items-center justify-between gap-3 ${typeStyles}`;
+      toast.innerHTML = `
+        <span>${message}</span>
+        <button onclick="this.parentElement.remove()" class="text-slate-500 hover:text-slate-200"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+      `;
+
+      cont.appendChild(toast);
+      lucide.createIcons();
+
+      // Auto-dismantle
+      setTimeout(() => {
+        toast.remove();
+      }, 5000);
+    }
+
+    // ----------------------------------------------------
+    // 12. CANVAS 1: BACKGROUND FLOATING PARTICLES
+    // ----------------------------------------------------
+    let bgParticles = [];
+    function initBgParticles() {
+      const canvas = document.getElementById('bgParticles');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      // Handle resize
+      window.addEventListener('resize', () => {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      });
+
+      // Spawn particles
+      bgParticles = [];
+      const count = 40;
+      for (let i = 0; i < count; i++) {
+        bgParticles.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          radius: Math.random() * 2.5 + 0.5,
+          speedY: -(Math.random() * 0.4 + 0.1), // Drift upwards
+          opacity: Math.random() * 0.5 + 0.1
+        });
+      }
+
+      function animateParticles() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = 'rgba(6, 182, 212, 0.4)';
+
+        bgParticles.forEach(p => {
+          p.y += p.speedY;
+          // Re-spawn bottom if went off top screen
+          if (p.y < -10) {
+            p.y = canvas.height + 10;
+            p.x = Math.random() * canvas.width;
+          }
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(6, 182, 212, ${p.opacity})`;
+          ctx.fill();
+        });
+
+        requestAnimationFrame(animateParticles);
+      }
+
+      animateParticles();
+    }
+
+    // ----------------------------------------------------
+    // 13. BOOTSTRAP INITIALIZATION
+    // ----------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      initDatabase();
+      initBgParticles();
+      
+      // Default view setup
+      navigateTo('landing');
+
+      // Make weather widget blink occasionally
+      setInterval(() => {
+        const wVal = 21 + Math.floor(Math.random() * 6);
+        document.getElementById('weatherWidget').innerHTML = `<i data-lucide="cloud-lightning" class="w-4 h-4 text-cyan-400"></i> <span>NEO-VERIDIAN: ${wVal}°C // SECURE</span>`;
+        lucide.createIcons();
+      }, 15000);
+    });
+
+  </script>
+</body>
+</html>

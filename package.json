@@ -1,0 +1,20 @@
+{
+  "name": "nexus-park-vanet-workspace",
+  "version": "1.0.0",
+  "description": "Intelligent Parking System using VANET - Futuristic Cyber Deck",
+  "scripts": {
+    "backend-install": "cd server && npm install",
+    "backend-start": "cd server && npm start",
+    "client-open": "powershell -Command \"Start-Process index.html\""
+  },
+  "keywords": [
+    "vanet",
+    "intelligent-parking",
+    "its",
+    "rsu",
+    "obu",
+    "cyberpunk"
+  ],
+  "author": "Antigravity Team",
+  "private": true
+}
